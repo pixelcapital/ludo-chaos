@@ -3,103 +3,465 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ludo Chaos - Mabar Edition + SFX</title>
+  <title>Ludo Chaos - Classic Board & Mabar Edition</title>
   <style>
     :root {
       --bg: #0f172a;
       --panel: #1e293b;
       --text: #f8fafc;
-      --red: #ef4444;
-      --green: #22c55e;
-      --yellow: #eab308;
-      --blue: #3b82f6;
+      --red: #ed1c24;
+      --green: #00a651;
+      --yellow: #ffeb00;
+      --blue: #1d429b;
       --accent: #8b5cf6;
+      --line: #111827;
     }
+
     * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+
     body {
-      margin: 0; background: var(--bg); color: var(--text);
-      display: flex; flex-direction: column; align-items: center; min-height: 100vh; padding: 16px;
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding: 12px;
     }
+
     .header-bar {
-      display: flex; align-items: center; justify-content: space-between;
-      width: 100%; max-width: 960px; margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      max-width: 960px;
+      margin-bottom: 12px;
+      gap: 8px;
     }
-    h1 { margin: 0; font-size: 1.4rem; letter-spacing: 1px; }
+
+    h1 { margin: 0; font-size: 1.2rem; letter-spacing: 0.5px; }
+
     .btn-sound {
-      width: auto; padding: 8px 14px; margin: 0; background: #334155; font-size: 0.9rem;
+      width: auto;
+      padding: 8px 12px;
+      margin: 0;
+      background: #334155;
+      font-size: 0.85rem;
+      white-space: nowrap;
     }
+
     .card {
-      background: var(--panel); padding: 20px; border-radius: 12px;
-      width: 100%; max-width: 440px; box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+      background: var(--panel);
+      padding: 20px;
+      border-radius: 14px;
+      width: 100%;
+      max-width: 440px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.45);
     }
-    input, button {
-      width: 100%; padding: 12px; margin: 8px 0; border-radius: 8px; border: none; font-size: 1rem;
+
+    .server-status {
+      font-size: 0.82rem;
+      padding: 9px 12px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      background: #0f172a;
+      border: 1px solid #334155;
+      line-height: 1.4;
     }
-    input { background: #334155; color: white; }
+    .server-status.ok { border-color: #22c55e; color: #86efac; }
+    .server-status.err { border-color: #ef4444; color: #fca5a5; }
+
+    input[type="text"], button {
+      width: 100%;
+      padding: 12px;
+      margin: 6px 0;
+      border-radius: 8px;
+      border: none;
+      font-size: 1rem;
+    }
+    input[type="text"] {
+      background: #334155;
+      color: white;
+      outline: none;
+    }
+    input[type="text"]:focus { outline: 2px solid var(--accent); }
+
     button {
-      background: var(--accent); color: white; font-weight: bold; cursor: pointer; transition: 0.2s;
+      background: var(--accent);
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.2s;
     }
-    button:hover { opacity: 0.9; }
-    button:disabled { background: #475569; cursor: not-allowed; }
+    button:active { transform: scale(0.98); }
+    button:hover { opacity: 0.92; }
+    button:disabled { background: #475569; opacity: 0.7; cursor: not-allowed; transform: none; }
+
     .btn-secondary { background: #0284c7; }
     .btn-danger { background: #dc2626; }
+    .btn-success { background: #10b981; }
+    .btn-ghost { background: #334155; font-size: 0.85rem; padding: 8px 12px; }
     .hidden { display: none !important; }
 
-    /* Game Layout */
-    #game-container {
-      display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; width: 100%; max-width: 960px;
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.9rem;
+      color: #cbd5e1;
+      margin: 6px 0 2px;
+      cursor: pointer;
     }
-    .board {
-      display: grid; grid-template-columns: repeat(11, 34px); grid-template-rows: repeat(11, 34px);
-      gap: 2px; background: #334155; padding: 6px; border-radius: 10px;
-    }
-    .cell {
-      background: #e2e8f0; border-radius: 4px; display: flex; flex-wrap: wrap;
-      align-items: center; justify-content: center; position: relative; font-size: 10px; color: #334155;
-    }
-    .cell.track { background: #ffffff; }
-    .cell.safe { background: #cbd5e1; border: 2px dashed #64748b; }
-    .cell.base-0 { background: var(--red); }
-    .cell.base-1 { background: var(--green); }
-    .cell.base-2 { background: var(--yellow); }
-    .cell.base-3 { background: var(--blue); }
-    .cell.center { background: linear-gradient(45deg, var(--red), var(--green), var(--yellow), var(--blue)); }
-    .cell.targetable { outline: 3px solid #f97316; cursor: crosshair; animation: pulse 0.8s infinite; }
+    .checkbox-row input { width: 18px; height: 18px; accent-color: #10b981; }
 
-    @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+    /* ==========================================
+       CLASSIC 15x15 LUDO BOARD
+       ========================================== */
+    #game-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      justify-content: center;
+      align-items: flex-start;
+      width: 100%;
+      max-width: 980px;
+    }
+
+    .board-wrapper {
+      background: #ffffff;
+      padding: 5px;
+      border-radius: 10px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+      border: 3px solid var(--line);
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(15, minmax(0, 1fr));
+      grid-template-rows: repeat(15, minmax(0, 1fr));
+      width: min(92vw, 465px);
+      aspect-ratio: 1 / 1;
+      background: #ffffff;
+      border: 1.5px solid var(--line);
+      position: relative;
+      user-select: none;
+    }
+
+    /* 4 Corner Bases (6x6 each) */
+    .yard {
+      border: 1.5px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 15%;
+      position: relative;
+    }
+    .yard-0 { grid-row: 1 / 7;   grid-column: 1 / 7;   background: var(--red); }
+    .yard-1 { grid-row: 1 / 7;   grid-column: 10 / 16; background: var(--green); }
+    .yard-2 { grid-row: 10 / 16; grid-column: 10 / 16; background: var(--yellow); }
+    .yard-3 { grid-row: 10 / 16; grid-column: 1 / 7;   background: var(--blue); }
+
+    .yard-inner {
+      width: 100%;
+      height: 100%;
+      background: #ffffff;
+      border: 2px solid var(--line);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      place-items: center;
+      padding: 8%;
+      gap: 12%;
+    }
+
+    .yard-slot {
+      width: 82%;
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      border: 2px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      cursor: pointer;
+    }
+    .yard-0 .yard-slot { background: var(--red); }
+    .yard-1 .yard-slot { background: var(--green); }
+    .yard-2 .yard-slot { background: var(--yellow); }
+    .yard-3 .yard-slot { background: var(--blue); }
+
+    /* Center 3x3 Home Triangles */
+    .center-home {
+      grid-row: 7 / 10;
+      grid-column: 7 / 10;
+      border: 1.5px solid var(--line);
+      position: relative;
+      overflow: hidden;
+    }
+    .center-home svg.triangles {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .home-slot {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      pointer-events: none;
+    }
+    .home-slot-0 { left: 2%;  top: 28%; width: 32%; height: 44%; flex-direction: column; }
+    .home-slot-1 { left: 28%; top: 2%;  width: 44%; height: 32%; }
+    .home-slot-2 { right: 2%; top: 28%; width: 32%; height: 44%; flex-direction: column; }
+    .home-slot-3 { left: 28%; bottom: 2%; width: 44%; height: 32%; }
+
+    /* Track & Home Stretch Cells */
+    .cell {
+      border: 1px solid var(--line);
+      background: #ffffff;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: visible;
+    }
+    .cell.c-red { background: var(--red); }
+    .cell.c-green { background: var(--green); }
+    .cell.c-yellow { background: var(--yellow); }
+    .cell.c-blue { background: var(--blue); }
+
+    .cell-mark {
+      position: absolute;
+      font-size: clamp(9px, 2.3vw, 14px);
+      line-height: 1;
+      pointer-events: none;
+      opacity: 0.45;
+      color: #111827;
+      font-weight: bold;
+    }
+    .cell.c-red .cell-mark,
+    .cell.c-green .cell-mark,
+    .cell.c-blue .cell-mark { color: #ffffff; opacity: 0.7; }
+
+    /* Missile Targeting Highlight */
+    .cell.targetable {
+      cursor: crosshair !important;
+      box-shadow: inset 0 0 0 2.5px #f97316;
+      z-index: 4;
+    }
+    .cell.targetable.has-enemy {
+      box-shadow: inset 0 0 0 3px #dc2626, 0 0 8px #ef4444;
+      background-color: #fecaca !important;
+      animation: targetPulse 0.75s infinite;
+    }
+    .board.missile-mode .pawn-wrap {
+      pointer-events: none !important;
+    }
+
+    .boom-fx {
+      position: absolute;
+      inset: -40%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(20px, 6vw, 34px);
+      z-index: 50;
+      pointer-events: none;
+      animation: boomPop 0.65s ease-out forwards;
+    }
+
+    @keyframes targetPulse {
+      0%, 100% { filter: brightness(1); }
+      50% { filter: brightness(1.25); }
+    }
+    @keyframes boomPop {
+      0% { transform: scale(0.3); opacity: 1; }
+      60% { transform: scale(1.45); opacity: 1; }
+      100% { transform: scale(1.9); opacity: 0; }
+    }
     @keyframes shake {
       0%, 100% { transform: translate(0, 0); }
-      20% { transform: translate(-6px, 4px); }
-      40% { transform: translate(6px, -4px); }
-      60% { transform: translate(-4px, -4px); }
-      80% { transform: translate(4px, 4px); }
+      15% { transform: translate(-7px, 4px); }
+      30% { transform: translate(7px, -5px); }
+      45% { transform: translate(-6px, -4px); }
+      60% { transform: translate(6px, 4px); }
+      75% { transform: translate(-3px, 2px); }
     }
-    .shake-board { animation: shake 0.4s ease-in-out; }
+    .shake-board { animation: shake 0.45s ease-in-out; }
 
-    .pawn {
-      width: 14px; height: 14px; border-radius: 50%; border: 2px solid #0f172a;
-      cursor: pointer; transition: transform 0.2s; position: relative;
+    /* ==========================================
+       3D GLOSSY LUDO PAWNS
+       ========================================== */
+    .pawn-wrap {
+      width: 92%;
+      height: 92%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      z-index: 10;
+      transition: transform 0.18s ease;
     }
-    .pawn.p0 { background: var(--red); }
-    .pawn.p1 { background: var(--green); }
-    .pawn.p2 { background: var(--yellow); }
-    .pawn.p3 { background: var(--blue); }
-    .pawn.shielded { box-shadow: 0 0 0 3px #38bdf8, 0 0 8px #38bdf8; }
-    .pawn.movable { transform: scale(1.35); outline: 2px solid #000; z-index: 5; }
+    .yard-slot .pawn-wrap {
+      width: 112%;
+      height: 112%;
+      transform: translateY(-10%);
+    }
+    .cell.multi-pawns .pawn-wrap {
+      width: 50%;
+      height: 50%;
+    }
+    .home-slot .pawn-wrap {
+      width: 14px;
+      height: 14px;
+    }
 
-    .hud { flex: 1; min-width: 280px; max-width: 360px; background: var(--panel); padding: 16px; border-radius: 12px; }
+    .pawn-svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.55));
+    }
+
+    .pawn-wrap.shielded::before {
+      content: '';
+      position: absolute;
+      inset: -12%;
+      border-radius: 50%;
+      border: 2.5px solid #38bdf8;
+      box-shadow: 0 0 8px #38bdf8, inset 0 0 6px rgba(56, 189, 248, 0.5);
+      pointer-events: none;
+    }
+
+    .pawn-wrap.movable {
+      cursor: pointer;
+      z-index: 30;
+      animation: pawnBounce 0.65s infinite ease-in-out;
+    }
+    .pawn-wrap.movable::after {
+      content: '';
+      position: absolute;
+      inset: -14%;
+      border-radius: 50%;
+      border: 2.5px dashed #111827;
+      background: rgba(255, 255, 255, 0.25);
+      pointer-events: none;
+    }
+
+    @keyframes pawnBounce {
+      0%, 100% { transform: translateY(-4%) scale(1.12); }
+      50% { transform: translateY(-28%) scale(1.25); }
+    }
+
+    /* ==========================================
+       HUD & SIDEBAR
+       ========================================== */
+    .hud {
+      flex: 1;
+      min-width: 280px;
+      max-width: 440px;
+      width: 100%;
+      background: var(--panel);
+      padding: 14px;
+      border-radius: 14px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+    }
+
+    .room-pill {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      background: #0f172a;
+      padding: 8px 12px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+    }
+
     .player-badge {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 8px 12px; border-radius: 8px; margin-bottom: 8px; background: #334155;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 10px;
+      border-radius: 8px;
+      margin-bottom: 6px;
+      background: #334155;
+      font-size: 0.88rem;
+      border-left: 5px solid transparent;
     }
-    .player-badge.active { outline: 2px solid #38bdf8; background: #1e3a8a; }
+    .player-badge.c0 { border-left-color: var(--red); }
+    .player-badge.c1 { border-left-color: var(--green); }
+    .player-badge.c2 { border-left-color: var(--yellow); }
+    .player-badge.c3 { border-left-color: var(--blue); }
+    .player-badge.active {
+      outline: 2px solid #38bdf8;
+      background: #1e3a8a;
+    }
+
+    .dice-panel {
+      background: #0f172a;
+      padding: 12px;
+      border-radius: 10px;
+      text-align: center;
+      margin-top: 10px;
+    }
+
+    .dice-visual {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-size: 2rem;
+      font-weight: 800;
+      margin: 6px 0;
+      min-height: 46px;
+    }
+
+    .powerups {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+      margin-bottom: 8px;
+    }
+    .tag {
+      font-size: 0.75rem;
+      padding: 4px 9px;
+      border-radius: 99px;
+      background: #334155;
+      color: #cbd5e1;
+    }
+    .tag.active { background: #16a34a; color: #ffffff; font-weight: bold; }
+
     .log-box {
-      height: 150px; overflow-y: auto; background: #0f172a; padding: 10px;
-      border-radius: 8px; font-size: 0.85rem; margin-top: 10px; line-height: 1.4;
+      height: 150px;
+      overflow-y: auto;
+      background: #0f172a;
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      margin-top: 10px;
+      line-height: 1.45;
     }
-    .powerups { display: flex; gap: 8px; margin-top: 8px; }
-    .tag { font-size: 0.75rem; padding: 3px 8px; border-radius: 99px; background: #475569; }
-    .tag.active { background: #16a34a; color: white; font-weight: bold; }
+
+    .room-code-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #0f172a;
+      padding: 12px 16px;
+      border-radius: 10px;
+      margin: 12px 0;
+    }
+    .room-code-text {
+      font-size: 1.85rem;
+      font-weight: bold;
+      letter-spacing: 5px;
+      color: #38bdf8;
+    }
   </style>
 </head>
 <body>
@@ -111,40 +473,60 @@
 
   <!-- SCREEN 1: LOGIN & LOBBY -->
   <div id="lobby-screen" class="card">
-    <label>Nama Samaran</label>
+    <div id="server-status" class="server-status">🟡 Menghubungkan ke server Firebase...</div>
+
+    <label style="font-size:0.9rem; color:#cbd5e1;">Nama Samaran</label>
     <input type="text" id="nickname" placeholder="Contoh: KaptenRudal99" maxlength="14" />
-    
-    <button onclick="createRoom()">+ Buat Room Baru (Online)</button>
-    <div style="display:flex; gap:8px;">
-      <input type="text" id="room-code-input" placeholder="Kode Room (4 Digit)" maxlength="4" style="text-transform:uppercase;" />
-      <button class="btn-secondary" onclick="joinRoom()" style="width:45%;">Gabung</button>
+
+    <button id="btn-create" onclick="createRoom()">+ Buat Room Baru (Online)</button>
+
+    <div style="display:flex; gap:8px; align-items:center;">
+      <input type="text" id="room-code-input" placeholder="KODE ROOM (4 DIGIT)" maxlength="4" style="text-transform:uppercase;" />
+      <button id="btn-join" class="btn-secondary" onclick="joinRoom()" style="width:45%;">Gabung</button>
     </div>
+
     <hr style="border-color:#334155; margin:16px 0;">
-    <button style="background:#10b981;" onclick="startLocalDemo()">Main Mode Lokal (4 Player / Tes Fitur)</button>
-    <p style="font-size:0.8rem; color:#94a3b8; margin-top:8px;">
-      *Untuk mabar beda perangkat via GitHub Pages, masukkan config Firebase Anda pada bagian script di bawah.
-    </p>
+    <button class="btn-success" onclick="startLocalDemo()">Main Mode Lokal (Langsung Main)</button>
+    <label class="checkbox-row">
+      <input type="checkbox" id="chk-local-bot" checked />
+      <span>Aktifkan 3 Bot otomatis (hapus centang untuk main gantian 1 HP)</span>
+    </label>
   </div>
 
   <!-- SCREEN 2: WAITING ROOM -->
   <div id="waiting-screen" class="card hidden">
-    <h2>Room: <span id="display-room-code" style="color:#38bdf8;">----</span></h2>
-    <p>Bagikan kode room ini ke temanmu!</p>
-    <div id="lobby-players"></div>
-    <button id="btn-start-online" onclick="startOnlineGame()">Mulai Pertandingan</button>
+    <h2 style="margin-top:0;">Waiting Room</h2>
+    <p style="font-size:0.9rem; color:#cbd5e1; margin:0;">Bagikan kode room ini ke temanmu:</p>
+    <div class="room-code-box">
+      <span id="display-room-code" class="room-code-text">----</span>
+      <button class="btn-secondary" style="width:auto; padding:8px 14px; margin:0;" onclick="copyRoomCode()">Salin</button>
+    </div>
+    <div id="lobby-players" style="margin:12px 0;"></div>
+    <button id="btn-start-online" class="btn-success" onclick="startOnlineGame()">Mulai Pertandingan</button>
+    <p id="waiting-guest-note" class="hidden" style="font-size:0.85rem; color:#94a3b8; text-align:center;">
+      Menunggu pembuat room menekan tombol Mulai...
+    </p>
+    <button class="btn-ghost" style="margin-top:8px;" onclick="backToLobby()">← Kembali ke Lobby</button>
   </div>
 
   <!-- SCREEN 3: GAMEPLAY -->
   <div id="game-container" class="hidden">
-    <div class="board" id="board"></div>
+    <div class="board-wrapper" id="board-wrapper">
+      <div class="board" id="board"></div>
+    </div>
 
     <div class="hud">
+      <div id="online-room-banner" class="room-pill hidden">
+        <span>Room: <b id="game-room-code" style="color:#38bdf8;">----</b></span>
+        <span id="my-role-label">Anda: -</span>
+      </div>
+
       <div id="players-status"></div>
 
-      <div style="background:#0f172a; padding:12px; border-radius:8px; text-align:center; margin-top:10px;">
-        <div id="turn-indicator" style="font-weight:bold; margin-bottom:6px;">Giliran: Merah</div>
-        <div id="dice-result" style="font-size:2rem; font-weight:bold; margin:6px 0;">🎲 -</div>
-        <div class="powerups" style="justify-content:center; margin-bottom:8px;">
+      <div class="dice-panel">
+        <div id="turn-indicator" style="font-weight:bold; margin-bottom:4px;">Giliran: Merah</div>
+        <div id="dice-result" class="dice-visual">🎲 -</div>
+        <div class="powerups">
           <span id="badge-x2" class="tag">⚡ Boost x2</span>
           <span id="badge-shield" class="tag">🛡️ Proteksi</span>
           <span id="badge-missile" class="tag">🚀 Rudal Siap</span>
@@ -154,39 +536,104 @@
       </div>
 
       <div class="log-box" id="game-log"></div>
+
+      <button class="btn-ghost" style="margin-top:10px;" onclick="backToLobby()">← Keluar ke Lobby</button>
     </div>
   </div>
 
-  <!-- Firebase SDK (Opsional untuk Mabar Online lintas HP/Laptop) -->
+  <!-- FIREBASE SDK + AUTO-DETECT REGION -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getDatabase, ref, set, get, onValue, update } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-    // GANTI DENGAN CONFIG FIREBASE ANDA AGAR MABAR ONLINE AKTIF
     const firebaseConfig = {
       apiKey: "AIzaSyDHEZdyLfa8cWNVyoDSWiu_p3rnoQGT56s",
       authDomain: "ludo-chaos-a59b8.firebaseapp.com",
-      databaseURL: "https://ludo-chaos-a59b8-default-rtdb.firebaseio.com",
       projectId: "ludo-chaos-a59b8",
       storageBucket: "ludo-chaos-a59b8.firebasestorage.app",
       messagingSenderId: "679563990113",
       appId: "1:679563990113:web:51d648ea3226463ae34628"
     };
 
-    let db = null;
-    try {
-      if (firebaseConfig.apiKey !== "ISI_API_KEY_ANDA") {
-        const app = initializeApp(firebaseConfig);
-        db = getDatabase(app);
-      }
-    } catch (e) { console.warn("Firebase belum dikonfigurasi, mode lokal siap digunakan."); }
+    const CANDIDATE_URLS = [
+      "https://ludo-chaos-a59b8-default-rtdb.asia-southeast1.firebasedatabase.app",
+      "https://ludo-chaos-a59b8-default-rtdb.firebaseio.com",
+      "https://ludo-chaos-a59b8-default-rtdb.europe-west1.firebasedatabase.app"
+    ];
 
-    window.firebaseDB = { db, ref, set, get, onValue, update };
+    window.firebaseDB = {
+      db: null,
+      ready: false,
+      errorMsg: null,
+      ref, set, get, onValue, update
+    };
+
+    async function initFirebaseAuto() {
+      const statusEl = document.getElementById('server-status');
+      const app = initializeApp(firebaseConfig);
+      let detectedUrl = null;
+      let permissionDenied = false;
+
+      for (const url of CANDIDATE_URLS) {
+        try {
+          const res = await fetch(`${url}/.json?shallow=true`);
+          if (res.status === 200) {
+            detectedUrl = url;
+            break;
+          } else if (res.status === 401) {
+            detectedUrl = url;
+            permissionDenied = true;
+            break;
+          }
+        } catch (e) {
+          // lanjut cek server berikutnya
+        }
+      }
+
+      if (!detectedUrl) {
+        window.firebaseDB.errorMsg = "Realtime Database belum aktif di Firebase Console.";
+        statusEl.className = "server-status err";
+        statusEl.innerText = "🔴 " + window.firebaseDB.errorMsg;
+        return;
+      }
+
+      if (permissionDenied) {
+        window.firebaseDB.errorMsg = "Akses ditolak Firebase Rules! Buka Firebase Console → Realtime Database → Rules, ubah .read dan .write menjadi true lalu Publish.";
+        statusEl.className = "server-status err";
+        statusEl.innerText = "🔴 " + window.firebaseDB.errorMsg;
+        return;
+      }
+
+      window.firebaseDB.db = getDatabase(app, detectedUrl);
+      window.firebaseDB.ready = true;
+      statusEl.className = "server-status ok";
+      statusEl.innerText = "🟢 Server Online Siap! Bisa Buat Room atau Gabung Room.";
+    }
+
+    window.firebaseInitPromise = initFirebaseAuto();
   </script>
 
   <script>
     // ==========================================
-    // 🔊 SOUND ENGINE (WEB AUDIO API - NO MP3 NEEDED)
+    // ⚖️ PENGATURAN BALANCING POWER-UP (RANDOM & TERJAGA)
+    // ==========================================
+    const POWERUP_CONFIG = {
+      SHIELD_CHANCE: 0.10,         // 10% peluang (langka)
+      SHIELD_GLOBAL_GAP: 6,        // Minimal jarak 6 giliran antar pembagian shield
+      SHIELD_PERSONAL_CD: 3,       // Minimal 3 putaran pemain yg sama baru bisa dapat lagi
+      SHIELD_MAX_ACTIVE: 1,        // Maksimal hanya 1 pemain yg pegang shield serentak
+      SHIELD_DURATION_TURNS: 2,    // Bertahan maks 2 putaran (atau langsung hangus saat dirudal)
+
+      MISSILE_CHANCE: 0.10,        // 10% peluang (tidak terlalu mudah)
+      MISSILE_GLOBAL_GAP: 5,       // Minimal jarak 5 giliran antar pembagian rudal
+      MISSILE_PERSONAL_CD: 3,      // Minimal 3 putaran pemain yg sama baru bisa dapat lagi
+      MISSILE_MAX_HOLDERS: 2,      // Maksimal 2 pemain yg boleh menyimpan rudal serentak
+
+      BOOST_CHANCE: 0.55           // Peluang boost dadu x2 di tiap kelipatan 3 putaran
+    };
+
+    // ==========================================
+    // 🔊 SOUND ENGINE (WEB AUDIO API)
     // ==========================================
     let soundEnabled = true;
     let audioCtx = null;
@@ -195,41 +642,31 @@
       if (!audioCtx) {
         audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       }
-      if (audioCtx.state === 'suspended') {
-        audioCtx.resume();
-      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
     }
 
     function toggleSound() {
       soundEnabled = !soundEnabled;
       document.getElementById('btn-mute').innerText = soundEnabled ? '🔊 Suara: ON' : '🔇 Suara: OFF';
-      if (soundEnabled) {
-        initAudio();
-        SFX.step();
-      }
+      if (soundEnabled) { initAudio(); SFX.step(); }
     }
 
     const SFX = {
-      // 1. Efek Kocok & Lempar Dadu
       dice() {
         if (!soundEnabled) return;
         initAudio();
-        const times = [0, 0.06, 0.12, 0.18, 0.25];
-        times.forEach((t, i) => {
+        [0, 0.055, 0.11, 0.17, 0.24].forEach((t, i) => {
           const osc = audioCtx.createOscillator();
           const gain = audioCtx.createGain();
           osc.type = 'triangle';
-          osc.frequency.setValueAtTime(220 + i * 65, audioCtx.currentTime + t);
-          gain.gain.setValueAtTime(0.25, audioCtx.currentTime + t);
+          osc.frequency.setValueAtTime(220 + i * 70, audioCtx.currentTime + t);
+          gain.gain.setValueAtTime(0.24, audioCtx.currentTime + t);
           gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + t + 0.05);
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
+          osc.connect(gain); gain.connect(audioCtx.destination);
           osc.start(audioCtx.currentTime + t);
           osc.stop(audioCtx.currentTime + t + 0.05);
         });
       },
-
-      // 2. Efek Langkah Pion
       step() {
         if (!soundEnabled) return;
         initAudio();
@@ -237,36 +674,27 @@
         const gain = audioCtx.createGain();
         osc.type = 'sine';
         osc.frequency.setValueAtTime(420, audioCtx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(680, audioCtx.currentTime + 0.09);
+        osc.frequency.exponentialRampToValueAtTime(700, audioCtx.currentTime + 0.08);
         gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.09);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + 0.09);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.08);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(); osc.stop(audioCtx.currentTime + 0.08);
       },
-
-      // 3. Efek Boost Dadu x2 (Power-Up Arcade)
       boost() {
         if (!soundEnabled) return;
         initAudio();
-        const notes = [330, 440, 554.37, 659.25, 880];
-        notes.forEach((freq, idx) => {
+        [330, 440, 554.37, 659.25, 880].forEach((freq, idx) => {
           const osc = audioCtx.createOscillator();
           const gain = audioCtx.createGain();
           osc.type = 'sawtooth';
           const start = audioCtx.currentTime + idx * 0.055;
           osc.frequency.setValueAtTime(freq, start);
-          gain.gain.setValueAtTime(0.15, start);
+          gain.gain.setValueAtTime(0.14, start);
           gain.gain.exponentialRampToValueAtTime(0.01, start + 0.12);
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start(start);
-          osc.stop(start + 0.12);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(start); osc.stop(start + 0.12);
         });
       },
-
-      // 4. Efek Proteksi / Shield (Shimmer Chord)
       shield() {
         if (!soundEnabled) return;
         initAudio();
@@ -275,61 +703,66 @@
           const gain = audioCtx.createGain();
           osc.type = 'sine';
           osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-          gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+          gain.gain.setValueAtTime(0.11, audioCtx.currentTime);
           gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.55);
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start();
-          osc.stop(audioCtx.currentTime + 0.55);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(); osc.stop(audioCtx.currentTime + 0.55);
         });
       },
-
-      // 5. Efek Rudal Meluncur + Ledakan Area
-      missileExplosion() {
+      shieldBreak() {
         if (!soundEnabled) return;
         initAudio();
         const now = audioCtx.currentTime;
-
-        // Suara peluit rudal meluncur
+        // Efek perisai pecah (nada kaca turun cepat + derau tajam)
+        [1400, 980, 620, 340].forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          const t = now + 0.22 + idx * 0.045;
+          osc.frequency.setValueAtTime(freq, t);
+          osc.frequency.exponentialRampToValueAtTime(freq * 0.5, t + 0.12);
+          gain.gain.setValueAtTime(0.22, t);
+          gain.gain.exponentialRampToValueAtTime(0.005, t + 0.14);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(t); osc.stop(t + 0.15);
+        });
+      },
+      missile() {
+        if (!soundEnabled) return;
+        initAudio();
+        const now = audioCtx.currentTime;
         const whistle = audioCtx.createOscillator();
         const wGain = audioCtx.createGain();
         whistle.type = 'sine';
         whistle.frequency.setValueAtTime(950, now);
-        whistle.frequency.exponentialRampToValueAtTime(180, now + 0.25);
+        whistle.frequency.exponentialRampToValueAtTime(170, now + 0.25);
         wGain.gain.setValueAtTime(0.2, now);
         wGain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
-        whistle.connect(wGain);
-        wGain.connect(audioCtx.destination);
-        whistle.start(now);
-        whistle.stop(now + 0.25);
+        whistle.connect(wGain); wGain.connect(audioCtx.destination);
+        whistle.start(now); whistle.stop(now + 0.25);
 
-        // Suara ledakan (White Noise + Low Pass Filter)
         const bufferSize = audioCtx.sampleRate * 0.65;
         const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
         const data = buffer.getChannelData(0);
-        for (let i = 0; i < bufferSize; i++) {
-          data[i] = Math.random() * 2 - 1;
-        }
+        for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
 
         const noise = audioCtx.createBufferSource();
         noise.buffer = buffer;
-
         const filter = audioCtx.createBiquadFilter();
         filter.type = 'lowpass';
-        filter.frequency.setValueAtTime(600, now + 0.22);
+        filter.frequency.setValueAtTime(620, now + 0.22);
         filter.frequency.exponentialRampToValueAtTime(60, now + 0.85);
-
         const nGain = audioCtx.createGain();
         nGain.gain.setValueAtTime(0.55, now + 0.22);
         nGain.gain.exponentialRampToValueAtTime(0.01, now + 0.85);
 
-        noise.connect(filter);
-        filter.connect(nGain);
-        nGain.connect(audioCtx.destination);
+        noise.connect(filter); filter.connect(nGain); nGain.connect(audioCtx.destination);
         noise.start(now + 0.22);
       },
-
-      // 6. Efek Kill Pion Lawan
+      missileBreak() {
+        this.missile();
+        this.shieldBreak();
+      },
       kill() {
         if (!soundEnabled) return;
         initAudio();
@@ -338,20 +771,15 @@
         osc.type = 'square';
         osc.frequency.setValueAtTime(300, audioCtx.currentTime);
         osc.frequency.exponentialRampToValueAtTime(65, audioCtx.currentTime + 0.3);
-        gain.gain.setValueAtTime(0.25, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.24, audioCtx.currentTime);
         gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + 0.3);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(); osc.stop(audioCtx.currentTime + 0.3);
       },
-
-      // 7. Efek Menang
       win() {
         if (!soundEnabled) return;
         initAudio();
-        const melody = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
-        melody.forEach((freq, i) => {
+        [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5].forEach((freq, i) => {
           const osc = audioCtx.createOscillator();
           const gain = audioCtx.createGain();
           osc.type = 'triangle';
@@ -359,88 +787,266 @@
           osc.frequency.setValueAtTime(freq, t);
           gain.gain.setValueAtTime(0.25, t);
           gain.gain.exponentialRampToValueAtTime(0.01, t + 0.25);
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start(t);
-          osc.stop(t + 0.25);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(t); osc.stop(t + 0.25);
         });
       }
     };
 
+    function triggerBoardShake(bombedGlobalIdx = null, icon = '💥') {
+      const wrap = document.getElementById('board-wrapper');
+      if (wrap) {
+        wrap.classList.remove('shake-board');
+        void wrap.offsetWidth;
+        wrap.classList.add('shake-board');
+      }
+      if (bombedGlobalIdx !== null && bombedGlobalIdx !== undefined && TRACK_COORDS[bombedGlobalIdx]) {
+        const [r, c] = TRACK_COORDS[bombedGlobalIdx];
+        const cell = document.getElementById(`cell-${r}-${c}`);
+        if (cell) {
+          const fx = document.createElement('div');
+          fx.className = 'boom-fx';
+          fx.innerText = icon;
+          cell.appendChild(fx);
+          setTimeout(() => fx.remove(), 700);
+        }
+      }
+    }
+
     // ==========================================
-    // 🎲 GAME LOGIC
+    // 🎲 CLASSIC 15x15 LUDO COORDINATES (EXACT)
     // ==========================================
     const TRACK_COORDS = [
-      [6,1],[6,2],[6,3],[6,4],[7,4],[8,4],[9,4],[10,4],[10,5],[10,6],
-      [9,6],[8,6],[7,6],[6,6],[6,7],[6,8],[6,9],[6,10],[5,10],[4,10],
-      [4,9],[4,8],[4,7],[4,6],[3,6],[2,6],[1,6],[0,6],[0,5],[0,4],
-      [1,4],[2,4],[3,4],[4,4],[4,3],[4,2],[4,1],[4,0],[5,0],[6,0]
+      // Merah Start -> naik (0..11)
+      [6,1],[6,2],[6,3],[6,4],[6,5],
+      [5,6],[4,6],[3,6],[2,6],[1,6],[0,6],
+      [0,7],
+      // Hijau Start -> kanan (12..24)
+      [0,8],[1,8],[2,8],[3,8],[4,8],[5,8],
+      [6,9],[6,10],[6,11],[6,12],[6,13],[6,14],
+      [7,14],
+      // Kuning Start -> turun (25..37)
+      [8,14],[8,13],[8,12],[8,11],[8,10],[8,9],
+      [9,8],[10,8],[11,8],[12,8],[13,8],[14,8],
+      [14,7],
+      // Biru Start -> kiri kembali ke Merah (38..51)
+      [14,6],[13,6],[12,6],[11,6],[10,6],[9,6],
+      [8,5],[8,4],[8,3],[8,2],[8,1],[8,0],
+      [7,0],[6,0]
     ];
-    const START_OFFSETS = [0, 10, 20, 30];
-    const SAFE_INDICES = [0, 8, 10, 18, 20, 28, 30, 38];
-    const COLORS = ['Merah', 'Hijau', 'Kuning', 'Biru'];
+
+    const HOME_PATHS = [
+      [[7,1],[7,2],[7,3],[7,4],[7,5]],       // 0: Merah
+      [[1,7],[2,7],[3,7],[4,7],[5,7]],       // 1: Hijau
+      [[7,13],[7,12],[7,11],[7,10],[7,9]],   // 2: Kuning
+      [[13,7],[12,7],[11,7],[10,7],[9,7]]    // 3: Biru
+    ];
+
+    const START_OFFSETS = [0, 13, 26, 39];
+    const SAFE_INDICES = [0, 8, 13, 21, 26, 34, 39, 47];
+    const STAR_INDICES = [8, 21, 34, 47];
+
+    const PLAYER_META = [
+      { label: 'Merah',  main: '#ed1c24', dark: '#991b1b', light: '#fca5a5', css: 'c-red' },
+      { label: 'Hijau',  main: '#00a651', dark: '#065f46', light: '#86efac', css: 'c-green' },
+      { label: 'Kuning', main: '#facc15', dark: '#a16207', light: '#fef08a', css: 'c-yellow' },
+      { label: 'Biru',   main: '#1d429b', dark: '#1e3a8a', light: '#93c5fd', css: 'c-blue' }
+    ];
+
+    let unsubscribeRoom = null;
+    let botTimer = null;
+    let autoSkipTimer = null;
+    let lastPlayedSfxId = 0;
 
     let state = {
       roomCode: null,
       myPlayerIdx: 0,
       isOnline: false,
+      localBots: false,
+      status: 'lobby',
       turn: 0,
+      globalTurn: 0,
+      lastShieldGlobalTurn: -99,
+      lastMissileGlobalTurn: -99,
       diceValue: 0,
+      rawDice: 0,
       hasRolled: false,
       missileTargeting: false,
-      players: []
+      players: [],
+      logs: [],
+      winner: null
     };
 
-    function initPlayers(names) {
-      return names.map((name, idx) => ({
+    window.addEventListener('DOMContentLoaded', () => {
+      const saved = localStorage.getItem('ludo_nickname');
+      if (saved) document.getElementById('nickname').value = saved;
+    });
+
+    function createPlayerObj(name, idx, isBot = false) {
+      return {
         name: name || `Player ${idx + 1}`,
-        color: COLORS[idx],
+        color: PLAYER_META[idx].label,
+        isBot: !!isBot,
         turnCount: 0,
         doubleDice: false,
         shielded: false,
+        shieldTurnsLeft: 0,
+        lastShieldTurn: -99,
         hasMissile: false,
+        lastMissileTurn: -99,
         pawns: [-1, -1, -1, -1]
-      }));
+      };
     }
 
-    function logMsg(msg) {
-      const box = document.getElementById('game-log');
-      box.innerHTML = `<div>• ${msg}</div>` + box.innerHTML;
+    function normalizeArray(val) {
+      if (!val) return [];
+      return Array.isArray(val) ? val : Object.values(val);
     }
 
-    // --- LOBBY & ROOM FUNCTIONS ---
+    function addLog(msg) {
+      state.logs.unshift(msg);
+      if (state.logs.length > 30) state.logs.pop();
+    }
+
+    function generateRoomCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let out = '';
+      for (let i = 0; i < 4; i++) out += chars[Math.floor(Math.random() * chars.length)];
+      return out;
+    }
+
+    function copyRoomCode() {
+      if (!state.roomCode) return;
+      navigator.clipboard?.writeText(state.roomCode);
+      alert(`Kode room ${state.roomCode} berhasil disalin!`);
+    }
+
+    function clearTimers() {
+      if (botTimer) { clearTimeout(botTimer); botTimer = null; }
+      if (autoSkipTimer) { clearTimeout(autoSkipTimer); autoSkipTimer = null; }
+    }
+
+    function backToLobby() {
+      clearTimers();
+      if (unsubscribeRoom) { unsubscribeRoom(); unsubscribeRoom = null; }
+      state.status = 'lobby';
+      state.isOnline = false;
+      state.roomCode = null;
+      state.missileTargeting = false;
+      document.getElementById('waiting-screen').classList.add('hidden');
+      document.getElementById('game-container').classList.add('hidden');
+      document.getElementById('online-room-banner').classList.add('hidden');
+      document.getElementById('lobby-screen').classList.remove('hidden');
+    }
+
+    // ==========================================
+    // 🌐 ONLINE ROOM (FIREBASE)
+    // ==========================================
+    function subscribeRoom(code) {
+      if (unsubscribeRoom) unsubscribeRoom();
+      const { db, ref, onValue } = window.firebaseDB;
+      unsubscribeRoom = onValue(ref(db, `rooms/${code}`), (snap) => {
+        const d = snap.val();
+        if (!d) return;
+
+        state.players = normalizeArray(d.players).map(p => ({
+          ...p,
+          shieldTurnsLeft: p.shieldTurnsLeft ?? 0,
+          lastShieldTurn: p.lastShieldTurn ?? -99,
+          lastMissileTurn: p.lastMissileTurn ?? -99,
+          pawns: normalizeArray(p.pawns)
+        }));
+        state.turn = d.turn ?? 0;
+        state.globalTurn = d.globalTurn ?? 0;
+        state.lastShieldGlobalTurn = d.lastShieldGlobalTurn ?? -99;
+        state.lastMissileGlobalTurn = d.lastMissileGlobalTurn ?? -99;
+        state.diceValue = d.diceValue ?? 0;
+        state.rawDice = d.rawDice ?? 0;
+        state.hasRolled = !!d.hasRolled;
+        state.status = d.status || 'waiting';
+        state.logs = normalizeArray(d.logs);
+        state.winner = d.winner || null;
+
+        if (d.lastSfx && d.lastSfx.id && d.lastSfx.id !== lastPlayedSfxId) {
+          lastPlayedSfxId = d.lastSfx.id;
+          if (SFX[d.lastSfx.type]) SFX[d.lastSfx.type]();
+          if (d.lastSfx.type === 'missile') triggerBoardShake(d.lastSfx.bombedCell, '💥');
+          if (d.lastSfx.type === 'missileBreak') triggerBoardShake(d.lastSfx.bombedCell, '🛡️💥');
+        }
+
+        if (state.status === 'waiting') {
+          document.getElementById('lobby-players').innerHTML = state.players
+            .map((p, i) => `<div class="player-badge c${i}"><span><b>${i + 1}. ${p.name}</b></span><span>${p.color}</span></div>`)
+            .join('');
+        } else {
+          document.getElementById('waiting-screen').classList.add('hidden');
+          document.getElementById('game-container').classList.remove('hidden');
+          document.getElementById('online-room-banner').classList.remove('hidden');
+          document.getElementById('game-room-code').innerText = state.roomCode;
+          const me = state.players[state.myPlayerIdx];
+          if (me) document.getElementById('my-role-label').innerText = `Anda: ${me.name} (${me.color})`;
+          renderAll();
+        }
+      });
+    }
+
     async function createRoom() {
       initAudio();
       const nick = document.getElementById('nickname').value.trim();
       if (!nick) return alert("Masukkan nama samaran terlebih dahulu!");
-      if (!window.firebaseDB?.db) return alert("Firebase belum diisi! Gunakan tombol 'Main Mode Lokal' untuk langsung tes, atau isi firebaseConfig terlebih dahulu.");
+      localStorage.setItem('ludo_nickname', nick);
 
-      const code = Math.random().toString(36).substring(2, 6).toUpperCase();
-      state.roomCode = code;
-      state.myPlayerIdx = 0;
-      state.isOnline = true;
-      state.players = [{ name: nick, color: COLORS[0], turnCount: 0, doubleDice: false, shielded: false, hasMissile: false, pawns: [-1,-1,-1,-1] }];
+      const btn = document.getElementById('btn-create');
+      btn.disabled = true;
+      btn.innerText = "Membuat Room...";
 
-      const { db, ref, set, onValue } = window.firebaseDB;
-      await set(ref(db, `rooms/${code}`), { status: 'waiting', turn: 0, players: state.players });
-
-      document.getElementById('lobby-screen').classList.add('hidden');
-      document.getElementById('waiting-screen').classList.remove('hidden');
-      document.getElementById('display-room-code').innerText = code;
-
-      onValue(ref(db, `rooms/${code}`), (snap) => {
-        const data = snap.val();
-        if (!data) return;
-        state.players = data.players;
-        state.turn = data.turn;
-        if (data.status === 'waiting') {
-          document.getElementById('lobby-players').innerHTML = state.players.map((p, i) => `<p>${i+1}. ${p.name} (${p.color})</p>`).join('');
-        } else if (data.status === 'playing') {
-          document.getElementById('waiting-screen').classList.add('hidden');
-          document.getElementById('game-container').classList.remove('hidden');
-          renderAll();
+      try {
+        await window.firebaseInitPromise;
+        if (!window.firebaseDB?.ready) {
+          throw new Error(window.firebaseDB?.errorMsg || "Server Firebase belum siap.");
         }
-      });
+
+        const code = generateRoomCode();
+        state.roomCode = code;
+        state.myPlayerIdx = 0;
+        state.isOnline = true;
+        state.localBots = false;
+        state.status = 'waiting';
+        state.globalTurn = 0;
+        state.lastShieldGlobalTurn = -99;
+        state.lastMissileGlobalTurn = -99;
+        state.players = [createPlayerObj(nick, 0, false)];
+        state.logs = [`Room ${code} dibuat oleh ${nick}.`];
+
+        const { db, ref, set } = window.firebaseDB;
+        await set(ref(db, `rooms/${code}`), {
+          status: 'waiting',
+          turn: 0,
+          globalTurn: 0,
+          lastShieldGlobalTurn: -99,
+          lastMissileGlobalTurn: -99,
+          diceValue: 0,
+          rawDice: 0,
+          hasRolled: false,
+          players: state.players,
+          logs: state.logs,
+          winner: null
+        });
+
+        SFX.step();
+        document.getElementById('lobby-screen').classList.add('hidden');
+        document.getElementById('waiting-screen').classList.remove('hidden');
+        document.getElementById('display-room-code').innerText = code;
+        document.getElementById('btn-start-online').classList.remove('hidden');
+        document.getElementById('waiting-guest-note').classList.add('hidden');
+
+        subscribeRoom(code);
+      } catch (err) {
+        alert("Gagal membuat room:\n" + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "+ Buat Room Baru (Online)";
+      }
     }
 
     async function joinRoom() {
@@ -448,314 +1054,745 @@
       const nick = document.getElementById('nickname').value.trim();
       const code = document.getElementById('room-code-input').value.trim().toUpperCase();
       if (!nick || code.length !== 4) return alert("Isi nama samaran dan 4 digit kode room!");
-      if (!window.firebaseDB?.db) return alert("Firebase belum diisi!");
+      localStorage.setItem('ludo_nickname', nick);
 
-      const { db, ref, get, update, onValue } = window.firebaseDB;
-      const roomRef = ref(db, `rooms/${code}`);
-      const snap = await get(roomRef);
-      if (!snap.exists()) return alert("Room tidak ditemukan!");
+      const btn = document.getElementById('btn-join');
+      btn.disabled = true;
+      btn.innerText = "Masuk...";
 
-      const data = snap.val();
-      if (data.players.length >= 4) return alert("Room sudah penuh (maksimal 4 pemain)!");
-
-      state.roomCode = code;
-      state.myPlayerIdx = data.players.length;
-      state.isOnline = true;
-      const newPlayers = [...data.players, {
-        name: nick, color: COLORS[state.myPlayerIdx], turnCount: 0, doubleDice: false, shielded: false, hasMissile: false, pawns: [-1,-1,-1,-1]
-      }];
-
-      await update(roomRef, { players: newPlayers });
-      document.getElementById('lobby-screen').classList.add('hidden');
-      document.getElementById('waiting-screen').classList.remove('hidden');
-      document.getElementById('btn-start-online').classList.add('hidden');
-      document.getElementById('display-room-code').innerText = code;
-
-      onValue(roomRef, (s) => {
-        const d = s.val();
-        state.players = d.players;
-        state.turn = d.turn;
-        if (d.status === 'waiting') {
-          document.getElementById('lobby-players').innerHTML = state.players.map((p, i) => `<p>${i+1}. ${p.name} (${p.color})</p>`).join('');
-        } else {
-          document.getElementById('waiting-screen').classList.add('hidden');
-          document.getElementById('game-container').classList.remove('hidden');
-          renderAll();
+      try {
+        await window.firebaseInitPromise;
+        if (!window.firebaseDB?.ready) {
+          throw new Error(window.firebaseDB?.errorMsg || "Server Firebase belum siap.");
         }
-      });
-    }
 
-    async function startOnlineGame() {
-      const { db, ref, update } = window.firebaseDB;
-      await update(ref(db, `rooms/${state.roomCode}`), { status: 'playing' });
-    }
+        const { db, ref, get, update } = window.firebaseDB;
+        const roomRef = ref(db, `rooms/${code}`);
+        const snap = await get(roomRef);
+        if (!snap.exists()) return alert(`Room "${code}" tidak ditemukan!`);
 
-    function startLocalDemo() {
-      initAudio();
-      SFX.step();
-      const nick = document.getElementById('nickname').value.trim() || "Kamu";
-      state.isOnline = false;
-      state.players = initPlayers([nick, "Bot Hijau", "Bot Kuning", "Bot Biru"]);
-      document.getElementById('lobby-screen').classList.add('hidden');
-      document.getElementById('game-container').classList.remove('hidden');
-      buildBoard();
-      renderAll();
-      logMsg("Game dimulai! Lempar dadu untuk memulai.");
-    }
+        const data = snap.val();
+        const currentPlayers = normalizeArray(data.players);
+        if (data.status !== 'waiting') return alert("Pertandingan di room ini sudah dimulai!");
+        if (currentPlayers.length >= 4) return alert("Room sudah penuh (maksimal 4 pemain)!");
 
-    // --- BOARD & RENDER ---
-    function buildBoard() {
-      const board = document.getElementById('board');
-      board.innerHTML = '';
-      for (let r = 0; r < 11; r++) {
-        for (let c = 0; c < 11; c++) {
-          const cell = document.createElement('div');
-          cell.className = 'cell';
-          cell.id = `cell-${r}-${c}`;
-          if (r < 4 && c < 4) cell.classList.add('base-0');
-          else if (r < 4 && c > 6) cell.classList.add('base-1');
-          else if (r > 6 && c > 6) cell.classList.add('base-2');
-          else if (r > 6 && c < 4) cell.classList.add('base-3');
-          else if (r === 5 && c === 5) cell.classList.add('center');
+        state.roomCode = code;
+        state.myPlayerIdx = currentPlayers.length;
+        state.isOnline = true;
+        state.localBots = false;
 
-          const trackIdx = TRACK_COORDS.findIndex(([tr, tc]) => tr === r && tc === c);
-          if (trackIdx !== -1) {
-            cell.classList.add('track');
-            if (SAFE_INDICES.includes(trackIdx)) cell.classList.add('safe');
-            cell.onclick = () => onTrackCellClick(trackIdx);
-          }
-          board.appendChild(cell);
-        }
+        const newPlayers = [...currentPlayers, createPlayerObj(nick, state.myPlayerIdx, false)];
+        const newLogs = [`${nick} bergabung ke room!`, ...normalizeArray(data.logs)];
+
+        await update(roomRef, { players: newPlayers, logs: newLogs });
+
+        SFX.step();
+        document.getElementById('lobby-screen').classList.add('hidden');
+        document.getElementById('waiting-screen').classList.remove('hidden');
+        document.getElementById('display-room-code').innerText = code;
+        document.getElementById('btn-start-online').classList.add('hidden');
+        document.getElementById('waiting-guest-note').classList.remove('hidden');
+
+        subscribeRoom(code);
+      } catch (err) {
+        alert("Gagal gabung room:\n" + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "Gabung";
       }
     }
 
+    async function startOnlineGame() {
+      try {
+        const { db, ref, update } = window.firebaseDB;
+        const newLogs = ["Pertandingan dimulai! Lempar dadu untuk memulai.", ...state.logs];
+        await update(ref(db, `rooms/${state.roomCode}`), {
+          status: 'playing',
+          logs: newLogs
+        });
+      } catch (err) {
+        alert("Gagal memulai game:\n" + err.message);
+      }
+    }
+
+    // ==========================================
+    // 🎮 LOCAL MODE (BOT / PASS & PLAY)
+    // ==========================================
+    function startLocalDemo() {
+      initAudio();
+      SFX.step();
+      clearTimers();
+
+      const nick = document.getElementById('nickname').value.trim() || "Kamu";
+      const useBots = document.getElementById('chk-local-bot').checked;
+      localStorage.setItem('ludo_nickname', nick);
+
+      state.isOnline = false;
+      state.localBots = useBots;
+      state.myPlayerIdx = 0;
+      state.status = 'playing';
+      state.turn = 0;
+      state.globalTurn = 0;
+      state.lastShieldGlobalTurn = -99;
+      state.lastMissileGlobalTurn = -99;
+      state.diceValue = 0;
+      state.rawDice = 0;
+      state.hasRolled = false;
+      state.missileTargeting = false;
+      state.winner = null;
+
+      state.players = [
+        createPlayerObj(nick, 0, false),
+        createPlayerObj(useBots ? "Bot Hijau" : "Player Hijau", 1, useBots),
+        createPlayerObj(useBots ? "Bot Kuning" : "Player Kuning", 2, useBots),
+        createPlayerObj(useBots ? "Bot Biru" : "Player Biru", 3, useBots)
+      ];
+      state.logs = [useBots
+        ? "Mode Lokal vs 3 Bot dimulai! Shield & Rudal kini langka dan Shield akan hangus jika dirudal."
+        : "Mode Lokal 4 Player dimulai! Lempar dadu untuk memulai."
+      ];
+
+      document.getElementById('lobby-screen').classList.add('hidden');
+      document.getElementById('online-room-banner').classList.add('hidden');
+      document.getElementById('game-container').classList.remove('hidden');
+
+      buildBoard();
+      renderAll();
+    }
+
+    // ==========================================
+    // 🎨 BUILD 15x15 BOARD & 3D SVG PAWNS
+    // ==========================================
+    function createPawnSVG(pIdx) {
+      const m = PLAYER_META[pIdx];
+      return `
+        <svg class="pawn-svg" viewBox="0 0 40 48" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="20" cy="43" rx="13" ry="4" fill="rgba(0,0,0,0.35)" />
+          <path d="M9,39 C9,30 13,22 15,18 L25,18 C27,22 31,30 31,39 C31,42 26,44 20,44 C14,44 9,42 9,39 Z"
+                fill="${m.main}" stroke="#ffffff" stroke-width="4.2" stroke-linejoin="round" />
+          <path d="M9,39 C9,30 13,22 15,18 L25,18 C27,22 31,30 31,39 C31,42 26,44 20,44 C14,44 9,42 9,39 Z"
+                fill="${m.main}" stroke="#111827" stroke-width="2.2" stroke-linejoin="round" />
+          <path d="M21,19 L24,19 C26,23 29.5,30 29.5,38.5 C29.5,41 25.5,42.5 21,42.5 Z"
+                fill="${m.dark}" opacity="0.45" />
+          <ellipse cx="20" cy="18" rx="6" ry="2.2" fill="${m.dark}" stroke="#111827" stroke-width="1.3" />
+          <circle cx="20" cy="11" r="8.8" fill="${m.main}" stroke="#ffffff" stroke-width="3.6" />
+          <circle cx="20" cy="11" r="8.8" fill="${m.main}" stroke="#111827" stroke-width="2.1" />
+          <ellipse cx="16.8" cy="8.2" rx="3" ry="2.1" transform="rotate(-25 16.8 8.2)" fill="#ffffff" opacity="0.82" />
+          <path d="M13,34 C13.5,29 15.2,24.5 16.5,21.5" stroke="${m.light}" stroke-width="2" stroke-linecap="round" opacity="0.8" />
+        </svg>
+      `;
+    }
+
+    function buildBoard() {
+      const board = document.getElementById('board');
+      board.innerHTML = '';
+
+      for (let p = 0; p < 4; p++) {
+        const yard = document.createElement('div');
+        yard.className = `yard yard-${p}`;
+        const inner = document.createElement('div');
+        inner.className = 'yard-inner';
+
+        for (let s = 0; s < 4; s++) {
+          const slot = document.createElement('div');
+          slot.className = 'yard-slot';
+          slot.id = `base-${p}-${s}`;
+          slot.onclick = () => onBaseSlotClick(p, s);
+          inner.appendChild(slot);
+        }
+
+        yard.appendChild(inner);
+        board.appendChild(yard);
+      }
+
+      const center = document.createElement('div');
+      center.className = 'center-home';
+      center.innerHTML = `
+        <svg class="triangles" viewBox="0 0 100 100" preserveAspectRatio="none">
+          <polygon points="0,0 50,50 0,100" fill="#ed1c24" stroke="#111827" stroke-width="2" />
+          <polygon points="0,0 100,0 50,50" fill="#00a651" stroke="#111827" stroke-width="2" />
+          <polygon points="100,0 100,100 50,50" fill="#ffeb00" stroke="#111827" stroke-width="2" />
+          <polygon points="0,100 50,50 100,100" fill="#1d429b" stroke="#111827" stroke-width="2" />
+        </svg>
+        <div class="home-slot home-slot-0" id="home-0"></div>
+        <div class="home-slot home-slot-1" id="home-1"></div>
+        <div class="home-slot home-slot-2" id="home-2"></div>
+        <div class="home-slot home-slot-3" id="home-3"></div>
+      `;
+      board.appendChild(center);
+
+      TRACK_COORDS.forEach(([r, c], idx) => {
+        const cell = document.createElement('div');
+        cell.className = 'cell track';
+        cell.id = `cell-${r}-${c}`;
+        cell.style.gridRow = r + 1;
+        cell.style.gridColumn = c + 1;
+
+        if (idx === 0) cell.classList.add('c-red');
+        else if (idx === 13) cell.classList.add('c-green');
+        else if (idx === 26) cell.classList.add('c-yellow');
+        else if (idx === 39) cell.classList.add('c-blue');
+
+        if (STAR_INDICES.includes(idx)) {
+          const mark = document.createElement('span');
+          mark.className = 'cell-mark';
+          mark.innerText = '★';
+          cell.appendChild(mark);
+        }
+
+        cell.onclick = () => onTrackCellClick(idx);
+        board.appendChild(cell);
+      });
+
+      HOME_PATHS.forEach((coords, pIdx) => {
+        coords.forEach(([r, c], stepIdx) => {
+          const cell = document.createElement('div');
+          cell.className = `cell home-path ${PLAYER_META[pIdx].css}`;
+          cell.id = `cell-${r}-${c}`;
+          cell.style.gridRow = r + 1;
+          cell.style.gridColumn = c + 1;
+          cell.onclick = () => onHomePathCellClick(pIdx, 51 + stepIdx);
+          board.appendChild(cell);
+        });
+      });
+    }
+
     function getGlobalTrackIndex(playerIdx, relPos) {
-      if (relPos < 0 || relPos >= 40) return -1;
-      return (START_OFFSETS[playerIdx] + relPos) % 40;
+      if (relPos < 0 || relPos > 50) return -1;
+      return (START_OFFSETS[playerIdx] + relPos) % 52;
+    }
+
+    function isHumanTurn() {
+      const p = state.players[state.turn];
+      if (!p || p.isBot) return false;
+      return !state.isOnline || state.turn === state.myPlayerIdx;
     }
 
     function renderAll() {
-      if (!document.getElementById('cell-0-0')) buildBoard();
-      document.querySelectorAll('.cell').forEach(c => {
-        c.innerHTML = '';
-        c.classList.remove('targetable');
+      const board = document.getElementById('board');
+      if (!document.getElementById('base-0-0')) buildBoard();
+
+      board.querySelectorAll('.pawn-wrap').forEach(el => el.remove());
+      board.querySelectorAll('.cell').forEach(c => {
+        c.classList.remove('targetable', 'has-enemy', 'multi-pawns');
       });
 
+      board.classList.toggle('missile-mode', state.missileTargeting && isHumanTurn());
+
       const activeP = state.players[state.turn];
-      document.getElementById('turn-indicator').innerText = `Giliran: ${activeP.name} (${activeP.color})`;
+      if (!activeP) return;
+
+      document.getElementById('turn-indicator').innerText = state.winner
+        ? `🏆 PEMENANG: ${state.winner}!`
+        : `Giliran: ${activeP.name} (${activeP.color})`;
+
+      document.getElementById('dice-result').innerText = state.diceValue ? `🎲 ${state.diceValue}` : '🎲 -';
       document.getElementById('badge-x2').className = `tag ${activeP.doubleDice ? 'active' : ''}`;
       document.getElementById('badge-shield').className = `tag ${activeP.shielded ? 'active' : ''}`;
       document.getElementById('badge-missile').className = `tag ${activeP.hasMissile ? 'active' : ''}`;
 
+      const btnRoll = document.getElementById('btn-roll');
+      if (state.winner) {
+        btnRoll.disabled = true;
+        btnRoll.innerText = "Pertandingan Selesai";
+      } else if (!isHumanTurn()) {
+        btnRoll.disabled = true;
+        btnRoll.innerText = `Menunggu ${activeP.name}...`;
+      } else if (state.hasRolled) {
+        btnRoll.disabled = true;
+        btnRoll.innerText = "Ketuk Pion yang Memantul!";
+      } else {
+        btnRoll.disabled = false;
+        btnRoll.innerText = "Lempar Dadu";
+      }
+
       const btnMissile = document.getElementById('btn-missile');
-      if (activeP.hasMissile && (!state.isOnline || state.turn === state.myPlayerIdx)) {
+      if (!state.winner && activeP.hasMissile && isHumanTurn()) {
         btnMissile.classList.remove('hidden');
+        btnMissile.innerText = state.missileTargeting ? "❌ Batal Target Rudal" : "🚀 Tembak Rudal ke Kotak!";
       } else {
         btnMissile.classList.add('hidden');
       }
 
-      document.getElementById('players-status').innerHTML = state.players.map((p, idx) => `
-        <div class="player-badge ${idx === state.turn ? 'active' : ''}">
-          <span><b>${p.name}</b> (${p.color}) ${p.shielded ? '🛡️' : ''} ${p.hasMissile ? '🚀' : ''}</span>
-          <span>Putaran: ${p.turnCount}</span>
-        </div>
-      `).join('');
+      document.getElementById('players-status').innerHTML = state.players.map((p, idx) => {
+        const finished = p.pawns.filter(x => x === 56).length;
+        return `
+          <div class="player-badge c${idx} ${idx === state.turn ? 'active' : ''}">
+            <span><b>${p.name}</b> ${p.shielded ? '🛡️' : ''} ${p.hasMissile ? '🚀' : ''}</span>
+            <span>Finish: ${finished}/4 • Putaran: ${p.turnCount}</span>
+          </div>
+        `;
+      }).join('');
 
-      const baseSpots = [
-        [[1,1],[1,2],[2,1],[2,2]],
-        [[1,8],[1,9],[2,8],[2,9]],
-        [[8,8],[8,9],[9,8],[9,9]],
-        [[8,1],[8,2],[9,1],[9,2]]
-      ];
+      document.getElementById('game-log').innerHTML = state.logs.map(m => `<div>• ${m}</div>`).join('');
+
+      const cellPawnCounts = {};
+      const enemyOnTrack = new Set();
 
       state.players.forEach((p, pIdx) => {
         p.pawns.forEach((pos, pawnIdx) => {
-          const pawnEl = document.createElement('div');
-          pawnEl.className = `pawn p${pIdx} ${p.shielded ? 'shielded' : ''}`;
-
-          let targetCellId = 'cell-5-5';
+          let targetId = '';
           if (pos === -1) {
-            const [br, bc] = baseSpots[pIdx][pawnIdx];
-            targetCellId = `cell-${br}-${bc}`;
-          } else if (pos < 40) {
+            targetId = `base-${pIdx}-${pawnIdx}`;
+          } else if (pos <= 50) {
             const gIdx = getGlobalTrackIndex(pIdx, pos);
             const [tr, tc] = TRACK_COORDS[gIdx];
-            targetCellId = `cell-${tr}-${tc}`;
+            targetId = `cell-${tr}-${tc}`;
+            if (pIdx !== state.turn) enemyOnTrack.add(gIdx);
+          } else if (pos <= 55) {
+            const [hr, hc] = HOME_PATHS[pIdx][pos - 51];
+            targetId = `cell-${hr}-${hc}`;
+          } else {
+            targetId = `home-${pIdx}`;
           }
 
-          if (pIdx === state.turn && state.hasRolled && canMovePawn(pos, state.diceValue)) {
-            pawnEl.classList.add('movable');
-            pawnEl.onclick = (e) => { e.stopPropagation(); movePawn(pawnIdx); };
+          cellPawnCounts[targetId] = (cellPawnCounts[targetId] || 0) + 1;
+
+          const wrap = document.createElement('div');
+          wrap.className = `pawn-wrap ${p.shielded && pos >= 0 && pos <= 50 ? 'shielded' : ''}`;
+          wrap.innerHTML = createPawnSVG(pIdx);
+
+          const canMove = !state.winner &&
+                          pIdx === state.turn &&
+                          isHumanTurn() &&
+                          state.hasRolled &&
+                          !state.missileTargeting &&
+                          canMovePawn(pos, state.diceValue);
+
+          if (canMove) {
+            wrap.classList.add('movable');
+            wrap.onclick = (e) => {
+              e.stopPropagation();
+              movePawn(pawnIdx);
+            };
           }
-          document.getElementById(targetCellId).appendChild(pawnEl);
+
+          const container = document.getElementById(targetId);
+          if (container) container.appendChild(wrap);
         });
       });
 
-      if (state.missileTargeting) {
-        TRACK_COORDS.forEach(([r, c]) => {
-          document.getElementById(`cell-${r}-${c}`).classList.add('targetable');
+      Object.entries(cellPawnCounts).forEach(([id, count]) => {
+        if (count > 1 && id.startsWith('cell-')) {
+          const el = document.getElementById(id);
+          if (el) el.classList.add('multi-pawns');
+        }
+      });
+
+      if (state.missileTargeting && isHumanTurn()) {
+        TRACK_COORDS.forEach(([r, c], idx) => {
+          const cell = document.getElementById(`cell-${r}-${c}`);
+          if (!cell) return;
+          cell.classList.add('targetable');
+          if (enemyOnTrack.has(idx)) cell.classList.add('has-enemy');
         });
       }
     }
 
-    // --- FITUR UTAMA + PEMICU EFEK SUARA ---
-    function rollDice() {
-      if (state.hasRolled) return;
-      if (state.isOnline && state.turn !== state.myPlayerIdx) return alert("Bukan giliranmu!");
+    // ==========================================
+    // ⚡ MEKANIK UTAMA: DADU x2, RUDAL & SHIELD LANGKA
+    // ==========================================
+    function rollDice(fromBot = false) {
+      if (state.winner || state.hasRolled) return;
+      if (!fromBot && !isHumanTurn()) return;
 
+      let sfxType = 'dice';
       SFX.dice();
       const p = state.players[state.turn];
       p.turnCount += 1;
+      state.globalTurn += 1;
 
-      // 1. Proteksi Random
-      if (!p.shielded && Math.random() < 0.25) {
+      const hasOwnPawnOnTrack = p.pawns.some(pos => pos >= 0 && pos <= 50);
+      const hasEnemyPawnOnTrack = state.players.some((en, idx) =>
+        idx !== state.turn && en.pawns.some(pos => pos >= 0 && pos <= 50)
+      );
+
+      // 1. Proteksi (Shield) - Langka, berjarak, maks 1 aktif bersamaan
+      const activeShieldCount = state.players.filter(pl => pl.shielded).length;
+      const canDropShield =
+        !p.shielded &&
+        hasOwnPawnOnTrack &&
+        activeShieldCount < POWERUP_CONFIG.SHIELD_MAX_ACTIVE &&
+        (state.globalTurn - state.lastShieldGlobalTurn) >= POWERUP_CONFIG.SHIELD_GLOBAL_GAP &&
+        (p.turnCount - (p.lastShieldTurn ?? -99)) >= POWERUP_CONFIG.SHIELD_PERSONAL_CD;
+
+      if (canDropShield && Math.random() < POWERUP_CONFIG.SHIELD_CHANCE) {
         p.shielded = true;
-        setTimeout(() => SFX.shield(), 280);
-        logMsg(`🛡️ ${p.name} mendapatkan PROTEKSI (kebal kill & rudal)!`);
+        p.shieldTurnsLeft = POWERUP_CONFIG.SHIELD_DURATION_TURNS;
+        p.lastShieldTurn = p.turnCount;
+        state.lastShieldGlobalTurn = state.globalTurn;
+        sfxType = 'shield';
+        setTimeout(() => SFX.shield(), 260);
+        addLog(`🛡️ LANGKA! ${p.name} dapat PROTEKSI (hangus jika terkena rudal)!`);
       }
 
-      // 2. Rudal Random
-      if (!p.hasMissile && Math.random() < 0.25) {
+      // 2. Rudal - Langka, berjarak, maks 2 pemegang bersamaan
+      const activeMissileCount = state.players.filter(pl => pl.hasMissile).length;
+      const canDropMissile =
+        !p.hasMissile &&
+        hasEnemyPawnOnTrack &&
+        activeMissileCount < POWERUP_CONFIG.MISSILE_MAX_HOLDERS &&
+        (state.globalTurn - state.lastMissileGlobalTurn) >= POWERUP_CONFIG.MISSILE_GLOBAL_GAP &&
+        (p.turnCount - (p.lastMissileTurn ?? -99)) >= POWERUP_CONFIG.MISSILE_PERSONAL_CD;
+
+      if (canDropMissile && Math.random() < POWERUP_CONFIG.MISSILE_CHANCE) {
         p.hasMissile = true;
-        logMsg(`🚀 ${p.name} mendapatkan item RUDAL!`);
+        p.lastMissileTurn = p.turnCount;
+        state.lastMissileGlobalTurn = state.globalTurn;
+        addLog(`🚀 LANGKA! ${p.name} menemukan item RUDAL!`);
       }
 
       // 3. Tiap 3x Putaran Boost Dadu x2 Random
-      if (p.turnCount % 3 === 0 && Math.random() < 0.65) {
+      if (p.turnCount % 3 === 0 && Math.random() < POWERUP_CONFIG.BOOST_CHANCE) {
         p.doubleDice = true;
-        setTimeout(() => SFX.boost(), 320);
-        logMsg(`⚡ BONUS PUTARAN KE-${p.turnCount}! ${p.name} dapat Boost Dadu x2!`);
+        sfxType = 'boost';
+        setTimeout(() => SFX.boost(), 310);
+        addLog(`⚡ BONUS PUTARAN KE-${p.turnCount}! ${p.name} dapat Boost Dadu x2!`);
       }
 
-      let rawDice = Math.floor(Math.random() * 6) + 1;
+      const rawDice = Math.floor(Math.random() * 6) + 1;
+      state.rawDice = rawDice;
+
       if (p.doubleDice) {
         state.diceValue = rawDice * 2;
         p.doubleDice = false;
-        logMsg(`🎲 ${p.name} melempar ${rawDice} x2 = ${state.diceValue} langkah!`);
+        addLog(`🎲 ${p.name} melempar ${rawDice} x2 = ${state.diceValue} langkah!`);
       } else {
         state.diceValue = rawDice;
-        logMsg(`🎲 ${p.name} melempar dadu: ${state.diceValue}`);
+        addLog(`🎲 ${p.name} melempar dadu: ${state.diceValue}`);
       }
 
-      document.getElementById('dice-result').innerText = `🎲 ${state.diceValue}`;
       state.hasRolled = true;
+      const movableIndices = p.pawns
+        .map((pos, idx) => (canMovePawn(pos, state.diceValue) ? idx : -1))
+        .filter(idx => idx !== -1);
 
-      const movable = p.pawns.some(pos => canMovePawn(pos, state.diceValue));
+      syncOnlineState(sfxType);
       renderAll();
 
-      if (!movable) {
-        logMsg(`Tidak ada pion ${p.name} yang bisa jalan.`);
-        setTimeout(nextTurn, 1000);
+      if (movableIndices.length === 0) {
+        addLog(`Tidak ada pion ${p.name} yang bisa jalan (butuh ≥ 6 untuk keluar markas).`);
+        renderAll();
+        const turnSnapshot = state.turn;
+        autoSkipTimer = setTimeout(() => {
+          if (state.hasRolled && state.turn === turnSnapshot && !state.winner) {
+            nextTurn();
+          }
+        }, 950);
+      } else if (fromBot) {
+        botTimer = setTimeout(() => {
+          const chosen = chooseBestBotPawn(state.turn, movableIndices, state.diceValue);
+          movePawn(chosen, true);
+        }, 650);
       }
     }
 
     function canMovePawn(pos, steps) {
-      if (pos === 40) return false;
+      if (pos === 56) return false;
       if (pos === -1) return steps >= 6;
       return true;
     }
 
-    function movePawn(pawnIdx) {
-      if (!state.hasRolled) return;
-      SFX.step();
+    function movePawn(pawnIdx, fromBot = false) {
+      if (state.winner || !state.hasRolled) return;
+      if (!fromBot && !isHumanTurn()) return;
+
       const p = state.players[state.turn];
-      let pos = p.pawns[pawnIdx];
+      const pos = p.pawns[pawnIdx];
+      if (!canMovePawn(pos, state.diceValue)) return;
+
+      let sfxType = 'step';
+      let gotKill = false;
+      SFX.step();
 
       if (pos === -1 && state.diceValue >= 6) {
         p.pawns[pawnIdx] = 0;
-        logMsg(`${p.name} mengeluarkan pion ke arena!`);
+        addLog(`${p.name} mengeluarkan pion ke kotak Start!`);
       } else if (pos >= 0) {
-        p.pawns[pawnIdx] = Math.min(40, pos + state.diceValue);
-        checkCollisionKill(state.turn, p.pawns[pawnIdx]);
+        p.pawns[pawnIdx] = Math.min(56, pos + state.diceValue);
+        if (p.pawns[pawnIdx] === 56) {
+          SFX.boost();
+          sfxType = 'boost';
+          addLog(`🏁 Pion ${p.name} berhasil masuk FINISH!`);
+        } else {
+          const hitResult = checkCollisionKill(state.turn, p.pawns[pawnIdx]);
+          if (hitResult === 'kill') {
+            sfxType = 'kill';
+            gotKill = true;
+          } else if (hitResult === 'shield') {
+            sfxType = 'shield';
+          }
+        }
       }
 
-      if (p.pawns.every(x => x === 40)) {
+      if (p.pawns.every(x => x === 56)) {
+        state.winner = p.name;
+        state.status = 'finished';
         SFX.win();
-        alert(`🏆 SELAMAT! ${p.name} MENANG!`);
+        addLog(`🏆 SELAMAT! ${p.name} MEMENANGKAN PERTANDINGAN!`);
+        syncOnlineState('win');
+        renderAll();
+        return;
       }
 
-      nextTurn();
+      if (state.rawDice === 6 || gotKill) {
+        state.hasRolled = false;
+        state.missileTargeting = false;
+        addLog(`🔥 ${p.name} dapat giliran tambahan!`);
+        syncOnlineState(sfxType);
+        renderAll();
+        if (p.isBot && !state.isOnline) scheduleBotTurn();
+        return;
+      }
+
+      nextTurn(sfxType);
     }
 
     function checkCollisionKill(attackerIdx, relPos) {
-      if (relPos >= 40) return;
+      if (relPos < 0 || relPos > 50) return null;
       const gIdx = getGlobalTrackIndex(attackerIdx, relPos);
-      if (SAFE_INDICES.includes(gIdx)) return;
+      if (SAFE_INDICES.includes(gIdx)) return null;
 
+      let result = null;
       state.players.forEach((enemy, eIdx) => {
         if (eIdx === attackerIdx) return;
         enemy.pawns.forEach((ePos, epIdx) => {
-          if (ePos >= 0 && ePos < 40 && getGlobalTrackIndex(eIdx, ePos) === gIdx) {
+          if (ePos >= 0 && ePos <= 50 && getGlobalTrackIndex(eIdx, ePos) === gIdx) {
             if (enemy.shielded) {
               SFX.shield();
-              logMsg(`🛡️ Pion ${enemy.name} selamat dari injakan karena punya PROTEKSI!`);
+              if (!result) result = 'shield';
+              addLog(`🛡️ Pion ${enemy.name} selamat dari injakan karena punya PROTEKSI!`);
             } else {
               SFX.kill();
+              result = 'kill';
               enemy.pawns[epIdx] = -1;
-              logMsg(`💥 ${state.players[attackerIdx].name} meng-kill pion ${enemy.name}!`);
+              addLog(`💥 ${state.players[attackerIdx].name} meng-kill pion ${enemy.name} kembali ke markas!`);
             }
           }
         });
       });
+      return result;
     }
 
-    // --- FITUR RUDAL AREA + EFEK GETAR & LEDAKAN ---
+    // --- KEMUDAHAN SENTUH KOTAK DI HP ---
+    function onBaseSlotClick(pIdx, pawnIdx) {
+      if (state.missileTargeting || !state.hasRolled || !isHumanTurn()) return;
+      if (pIdx === state.turn && canMovePawn(state.players[pIdx].pawns[pawnIdx], state.diceValue)) {
+        movePawn(pawnIdx);
+      }
+    }
+
+    function onHomePathCellClick(pIdx, targetRelPos) {
+      if (state.missileTargeting || !state.hasRolled || !isHumanTurn()) return;
+      if (pIdx !== state.turn) return;
+      const pawnIdx = state.players[pIdx].pawns.findIndex(pos => pos === targetRelPos);
+      if (pawnIdx !== -1) movePawn(pawnIdx);
+    }
+
+    // --- FITUR RUDAL AREA + SHIELD LANGSUNG HANGUS ---
     function activateMissileMode() {
+      if (state.winner || !isHumanTurn()) return;
       SFX.step();
       state.missileTargeting = !state.missileTargeting;
-      logMsg(state.missileTargeting ? "🎯 Klik kotak di papan untuk meluncurkan rudal!" : "Mode rudal dibatalkan.");
+      addLog(state.missileTargeting
+        ? "🎯 Ketuk kotak merah (berisi musuh) atau kotak jalur mana saja untuk menembak rudal!"
+        : "Mode rudal dibatalkan."
+      );
       renderAll();
     }
 
     function onTrackCellClick(targetGlobalIdx) {
-      if (!state.missileTargeting) return;
+      if (state.winner || !isHumanTurn()) return;
+
+      if (state.missileTargeting) {
+        fireMissileAt(targetGlobalIdx, false);
+        return;
+      }
+
+      if (state.hasRolled) {
+        const p = state.players[state.turn];
+        const pawnIdx = p.pawns.findIndex(pos =>
+          pos >= 0 && pos <= 50 && getGlobalTrackIndex(state.turn, pos) === targetGlobalIdx
+        );
+        if (pawnIdx !== -1) movePawn(pawnIdx);
+      }
+    }
+
+    function fireMissileAt(targetGlobalIdx, fromBot = false) {
       const p = state.players[state.turn];
+      if (!p.hasMissile) return;
+
       p.hasMissile = false;
       state.missileTargeting = false;
 
-      // Putar suara rudal & guncangkan papan permainan
-      SFX.missileExplosion();
-      const boardEl = document.getElementById('board');
-      boardEl.classList.remove('shake-board');
-      void boardEl.offsetWidth; // trigger reflow agar animasi ulang
-      boardEl.classList.add('shake-board');
-
       let hitCount = 0;
+      const brokenShieldNames = [];
+
       state.players.forEach((enemy, eIdx) => {
         if (eIdx === state.turn) return;
+        let enemyInCell = false;
+        const hadShield = !!enemy.shielded;
+
         enemy.pawns.forEach((ePos, epIdx) => {
-          if (ePos >= 0 && ePos < 40 && getGlobalTrackIndex(eIdx, ePos) === targetGlobalIdx) {
-            if (enemy.shielded) {
-              logMsg(`🛡️ Rudal mengenai ${enemy.name}, tapi ditahan PROTEKSI!`);
-            } else {
+          if (ePos >= 0 && ePos <= 50 && getGlobalTrackIndex(eIdx, ePos) === targetGlobalIdx) {
+            enemyInCell = true;
+            if (!hadShield) {
               enemy.pawns[epIdx] = -1;
               hitCount++;
             }
           }
         });
+
+        // Shield langsung hangus setelah menahan rudal agar player lain bisa menyerang!
+        if (enemyInCell && hadShield) {
+          enemy.shielded = false;
+          enemy.shieldTurnsLeft = 0;
+          brokenShieldNames.push(enemy.name);
+        }
       });
 
-      logMsg(`🚀 DUARRR! Rudal ${p.name} meledakkan ${hitCount} pion lawan di kotak #${targetGlobalIdx}!`);
-      syncOnlineState();
+      const sfxToPlay = brokenShieldNames.length > 0 ? 'missileBreak' : 'missile';
+      SFX[sfxToPlay]();
+      triggerBoardShake(targetGlobalIdx, brokenShieldNames.length > 0 ? '🛡️💥' : '💥');
+
+      if (hitCount > 0 && brokenShieldNames.length > 0) {
+        addLog(`🚀 DUARRR! Rudal ${p.name} meledakkan ${hitCount} pion & menghanguskan PROTEKSI ${brokenShieldNames.join(', ')}!`);
+      } else if (hitCount > 0) {
+        addLog(`🚀 DUARRR! Rudal ${p.name} meledakkan ${hitCount} pion lawan di kotak #${targetGlobalIdx}!`);
+      } else if (brokenShieldNames.length > 0) {
+        addLog(`🛡️💥 Rudal ${p.name} menghantam ${brokenShieldNames.join(', ')}! Pion selamat, tapi PROTEKSI miliknya LANGSUNG HANGUS!`);
+      } else {
+        addLog(`🚀 Rudal ${p.name} meledak di kotak kosong #${targetGlobalIdx}!`);
+      }
+
+      syncOnlineState(sfxToPlay, targetGlobalIdx);
       renderAll();
     }
 
-    function nextTurn() {
+    function nextTurn(sfxType = null) {
+      clearTimers();
       state.hasRolled = false;
       state.missileTargeting = false;
       state.turn = (state.turn + 1) % state.players.length;
-      state.players[state.turn].shielded = false;
-      syncOnlineState();
+
+      const nextP = state.players[state.turn];
+      if (nextP.shielded) {
+        nextP.shieldTurnsLeft = (nextP.shieldTurnsLeft ?? 1) - 1;
+        if (nextP.shieldTurnsLeft <= 0) {
+          nextP.shielded = false;
+          nextP.shieldTurnsLeft = 0;
+          addLog(`⏳ Durasi proteksi ${nextP.name} telah habis.`);
+        }
+      }
+
+      syncOnlineState(sfxType);
       renderAll();
+
+      if (!state.isOnline && state.players[state.turn]?.isBot && !state.winner) {
+        scheduleBotTurn();
+      }
     }
 
-    async function syncOnlineState() {
-      if (!state.isOnline || !window.firebaseDB?.db) return;
-      const { db, ref, update } = window.firebaseDB;
-      await update(ref(db, `rooms/${state.roomCode}`), {
-        turn: state.turn,
-        players: state.players
+    // ==========================================
+    // 🤖 BOT AI (MODE LOKAL)
+    // ==========================================
+    function scheduleBotTurn() {
+      clearTimers();
+      botTimer = setTimeout(() => {
+        const bot = state.players[state.turn];
+        if (!bot || !bot.isBot || state.winner) return;
+
+        if (bot.hasMissile) {
+          const targetCell = findBestMissileTarget(state.turn);
+          if (targetCell !== -1) {
+            fireMissileAt(targetCell, true);
+            botTimer = setTimeout(() => rollDice(true), 750);
+            return;
+          }
+        }
+        rollDice(true);
+      }, 750);
+    }
+
+    function findBestMissileTarget(botIdx) {
+      const unshieldedCounts = {};
+      const shieldedCounts = {};
+      state.players.forEach((enemy, eIdx) => {
+        if (eIdx === botIdx) return;
+        enemy.pawns.forEach(pos => {
+          if (pos >= 0 && pos <= 50) {
+            const gIdx = getGlobalTrackIndex(eIdx, pos);
+            if (enemy.shielded) {
+              shieldedCounts[gIdx] = (shieldedCounts[gIdx] || 0) + 1;
+            } else {
+              unshieldedCounts[gIdx] = (unshieldedCounts[gIdx] || 0) + 1;
+            }
+          }
+        });
       });
+
+      // Prioritaskan target tanpa shield dulu
+      let bestCell = -1, bestScore = 0;
+      for (const [gIdx, cnt] of Object.entries(unshieldedCounts)) {
+        if (cnt > bestScore) { bestScore = cnt; bestCell = Number(gIdx); }
+      }
+      if (bestCell !== -1) return bestCell;
+
+      // Jika hanya ada musuh ber-shield, tembak untuk menghanguskan shield-nya
+      for (const [gIdx, cnt] of Object.entries(shieldedCounts)) {
+        if (cnt > bestScore) { bestScore = cnt; bestCell = Number(gIdx); }
+      }
+      return bestCell;
+    }
+
+    function chooseBestBotPawn(botIdx, movableIndices, steps) {
+      const bot = state.players[botIdx];
+      for (const idx of movableIndices) {
+        const pos = bot.pawns[idx];
+        if (pos >= 0 && pos + steps <= 50) {
+          const destGlobal = getGlobalTrackIndex(botIdx, pos + steps);
+          if (!SAFE_INDICES.includes(destGlobal)) {
+            const canKill = state.players.some((en, eIdx) =>
+              eIdx !== botIdx && !en.shielded && en.pawns.some(ep => ep >= 0 && ep <= 50 && getGlobalTrackIndex(eIdx, ep) === destGlobal)
+            );
+            if (canKill) return idx;
+          }
+        }
+      }
+      const basePawn = movableIndices.find(idx => bot.pawns[idx] === -1);
+      if (basePawn !== undefined) return basePawn;
+      return movableIndices.sort((a, b) => bot.pawns[b] - bot.pawns[a])[0];
+    }
+
+    // ==========================================
+    // 🔄 SINKRONISASI ONLINE
+    // ==========================================
+    async function syncOnlineState(sfxType = null, bombedCell = null) {
+      if (!state.isOnline || !window.firebaseDB?.ready) return;
+      const payload = {
+        status: state.status,
+        turn: state.turn,
+        globalTurn: state.globalTurn,
+        lastShieldGlobalTurn: state.lastShieldGlobalTurn,
+        lastMissileGlobalTurn: state.lastMissileGlobalTurn,
+        diceValue: state.diceValue,
+        rawDice: state.rawDice,
+        hasRolled: state.hasRolled,
+        players: state.players,
+        logs: state.logs,
+        winner: state.winner
+      };
+      if (sfxType) {
+        const sfxId = Date.now() + Math.random();
+        lastPlayedSfxId = sfxId;
+        payload.lastSfx = { type: sfxType, id: sfxId, bombedCell: bombedCell };
+      }
+      try {
+        const { db, ref, update } = window.firebaseDB;
+        await update(ref(db, `rooms/${state.roomCode}`), payload);
+      } catch (err) {
+        console.error("Sync error:", err);
+      }
     }
   </script>
 </body>
