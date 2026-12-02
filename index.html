@@ -154,6 +154,57 @@ label.field{display:block;font-size:.9rem;color:var(--muted);margin-bottom:6px}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 @media(max-width:860px){.lobby{grid-template-columns:1fr;gap:28px;padding-top:12px}.lobby-card{justify-self:stretch;max-width:none}.hero-pawns svg{width:50px;height:60px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ===== v3: tampilan lebih modern ===== */
+body{background:radial-gradient(70% 50% at 15% 0%,rgba(201,162,77,.16),transparent 62%),radial-gradient(60% 50% at 100% 100%,rgba(58,127,85,.12),transparent 60%),var(--felt) fixed}
+.topbar{padding:16px 0}
+.brand{font-size:1.25rem;letter-spacing:.01em}
+.board-wrapper{border-radius:28px;padding:12px;background:linear-gradient(150deg,#80562f,#3a2415 70%);box-shadow:0 40px 80px rgba(0,0,0,.6),0 0 0 1px rgba(255,225,170,.28) inset,0 0 70px rgba(201,162,77,.1)}
+.board{border-radius:16px;border:0;box-shadow:0 0 0 2px #2b1d14,0 10px 30px rgba(0,0,0,.35)}
+.cell{border-color:rgba(70,48,32,.16)}
+.cell.c-red,.cell.c-green,.cell.c-yellow,.cell.c-blue{background-image:linear-gradient(160deg,rgba(255,255,255,.2),rgba(0,0,0,.14))}
+.yard{background-image:linear-gradient(160deg,rgba(255,255,255,.18),rgba(0,0,0,.16))}
+.yard-inner{border-radius:22%}
+.hud{background:linear-gradient(160deg,rgba(255,248,235,.07),rgba(255,248,235,.02));border:1px solid rgba(255,235,200,.12);border-radius:24px;padding:16px;backdrop-filter:blur(10px);box-shadow:0 24px 50px rgba(0,0,0,.35)}
+.dice-panel{background:rgba(20,13,9,.55);border:1px solid rgba(255,235,200,.1);border-radius:20px}
+.player-row{background:rgba(255,248,235,.04);border-radius:14px}
+.player-row.active{background:linear-gradient(90deg,rgba(201,162,77,.22),rgba(201,162,77,.06));box-shadow:inset 0 0 0 1px rgba(201,162,77,.6),0 0 22px rgba(201,162,77,.12)}
+.btn{border-radius:999px;letter-spacing:.01em}
+.btn.primary{background:linear-gradient(180deg,#e2bd68,#b98f3a);box-shadow:0 4px 0 var(--brass-d),0 10px 20px rgba(0,0,0,.3)}
+.btn.primary:active{box-shadow:0 1px 0 var(--brass-d)}
+.tag{background:rgba(255,248,235,.04)}
+.tag.active{box-shadow:0 0 14px rgba(201,162,77,.5)}
+.die{border-radius:18px;box-shadow:0 4px 0 #b9a77f,0 14px 22px rgba(0,0,0,.5),inset 0 2px 0 #fff}
+.log-box p{border-left:2px solid rgba(201,162,77,.25);padding-left:9px}
+.log-box p:first-child{border-left-color:var(--brass)}
+/* tukar posisi */
+.cell.swap-src{box-shadow:inset 0 0 0 3px #6fb8f5;z-index:4;cursor:pointer}
+.cell.swap-sel{box-shadow:inset 0 0 0 3px #fff,0 0 12px #6fb8f5;z-index:5}
+.cell.swap-tgt{box-shadow:inset 0 0 0 3px var(--brass),0 0 12px rgba(201,162,77,.9);z-index:4;cursor:pointer;animation:pulse .8s infinite}
+.btn.swap-on{background:#2e5e94;color:#fff;border-color:#2e5e94}
+/* animasi pion */
+.pawn-wrap.landed{animation:landed .42s ease-out}
+@keyframes landed{0%{transform:translateY(-55%) scale(1.3)}60%{transform:translateY(6%) scale(.9)}100%{transform:none}}
+.kill-fx{position:absolute;inset:-60%;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:60}
+.kill-fx::before{content:'';position:absolute;inset:22%;border-radius:50%;border:3px solid var(--fc);animation:ringOut .75s ease-out forwards}
+.kill-fx::after{content:'';position:absolute;inset:30%;border-radius:50%;background:radial-gradient(circle,#fff 0,var(--fc) 45%,transparent 70%);animation:flash .45s ease-out forwards}
+.kill-fx .ghost{width:46%;animation:ghost .95s ease-in forwards}
+.kill-fx .ghost svg{width:100%;height:auto;overflow:visible}
+@keyframes ringOut{from{transform:scale(.3);opacity:1}to{transform:scale(1.6);opacity:0}}
+@keyframes flash{from{transform:scale(.4);opacity:.95}to{transform:scale(1.5);opacity:0}}
+@keyframes ghost{0%{transform:translateY(0) rotate(0) scale(1);opacity:1}100%{transform:translateY(-90%) rotate(520deg) scale(.15);opacity:0}}
+.swap-fx{position:absolute;inset:-35%;border-radius:50%;border:3px solid #6fb8f5;pointer-events:none;z-index:60;animation:swapRing .75s ease-out forwards}
+@keyframes swapRing{from{transform:scale(.3) rotate(0);opacity:1}to{transform:scale(1.5) rotate(180deg);opacity:0}}
+.home-fx{position:absolute;left:50%;top:50%;width:0;height:0;z-index:70;pointer-events:none}
+.home-fx::before{content:'';position:absolute;left:-60px;top:-60px;width:120px;height:120px;border-radius:50%;border:4px solid var(--fc);box-shadow:0 0 24px var(--fc);animation:homeRing 1s ease-out forwards}
+.home-fx i{position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:var(--fc);box-shadow:0 0 8px var(--fc);animation:spark .95s ease-out forwards;transform:rotate(var(--a))}
+@keyframes homeRing{from{transform:scale(.2);opacity:1}to{transform:scale(2.4);opacity:0}}
+@keyframes spark{from{transform:rotate(var(--a)) translateY(0);opacity:1}to{transform:rotate(var(--a)) translateY(-90px);opacity:0}}
+.overlay .panel{position:relative;z-index:1;animation:winIn .5s cubic-bezier(.2,1.3,.4,1)}
+@keyframes winIn{from{transform:scale(.7);opacity:0}}
+.confetti{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.confetti b{position:absolute;top:-16px;width:8px;height:14px;opacity:.95;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
 </style>
 </head>
 <body>
@@ -213,9 +264,11 @@ label.field{display:block;font-size:.9rem;color:var(--muted);margin-bottom:6px}
           <span id="badge-x2" class="tag">Dadu ×2</span>
           <span id="badge-shield" class="tag">Perisai</span>
           <span id="badge-missile" class="tag">Rudal</span>
+          <span id="badge-swap" class="tag">Tukar</span>
         </div>
         <button id="btn-roll" class="btn primary" onclick="rollDice()">Lempar dadu</button>
         <button id="btn-missile" class="btn danger hidden" onclick="activateMissileMode()">Bidik rudal</button>
+        <button id="btn-swap" class="btn outline hidden" onclick="activateSwapMode()">Tukar posisi</button>
       </div>
       <div class="log-box" id="game-log"></div>
       <button class="link-btn" onclick="backToLobby()">Keluar ke lobby</button>
@@ -317,7 +370,8 @@ label.field{display:block;font-size:.9rem;color:var(--muted);margin-bottom:6px}
       MISSILE_CHANCE: 0.10,        // 10% peluang (tidak terlalu mudah)
       MISSILE_GLOBAL_GAP: 5,       // Minimal jarak 5 giliran antar pembagian rudal
       MISSILE_PERSONAL_CD: 3,      // Minimal 3 putaran pemain yg sama baru bisa dapat lagi
-      MISSILE_MAX_HOLDERS: 2,      // Maksimal 2 pemain yg boleh menyimpan rudal serentak
+      MISSILE_MAX_HOLDERS: 2,
+      SWAP_CHANCE: 0.08, SWAP_GLOBAL_GAP: 8, SWAP_PERSONAL_CD: 4, SWAP_MAX_HOLDERS: 1,      // Maksimal 2 pemain yg boleh menyimpan rudal serentak
 
       BOOST_CHANCE: 0.55           // Peluang boost dadu x2 di tiap kelipatan 3 putaran
     };
@@ -449,6 +503,18 @@ label.field{display:block;font-size:.9rem;color:var(--muted);margin-bottom:6px}
         noise.connect(filter); filter.connect(nGain); nGain.connect(audioCtx.destination);
         noise.start(now + 0.22);
       },
+      swap() {
+        if (!soundEnabled) return;
+        initAudio();
+        const t = audioCtx.currentTime;
+        [[500, 900], [900, 500]].forEach(([f1, f2], i) => {
+          const o = audioCtx.createOscillator(), g = audioCtx.createGain(), s = t + i * 0.12;
+          o.type = 'sine';
+          o.frequency.setValueAtTime(f1, s); o.frequency.exponentialRampToValueAtTime(f2, s + 0.14);
+          g.gain.setValueAtTime(0.18, s); g.gain.exponentialRampToValueAtTime(0.01, s + 0.15);
+          o.connect(g); g.connect(audioCtx.destination); o.start(s); o.stop(s + 0.16);
+        });
+      },
       missileBreak() {
         this.missile();
         this.shieldBreak();
@@ -562,6 +628,9 @@ label.field{display:block;font-size:.9rem;color:var(--muted);margin-bottom:6px}
       rawDice: 0,
       hasRolled: false,
       missileTargeting: false,
+      swapMode: 0,
+      swapSrc: null,
+      lastSwapGlobalTurn: -99,
       players: [],
       logs: [],
       winner: null
@@ -584,6 +653,8 @@ label.field{display:block;font-size:.9rem;color:var(--muted);margin-bottom:6px}
         lastShieldTurn: -99,
         hasMissile: false,
         lastMissileTurn: -99,
+        hasSwap: false,
+        lastSwapTurn: -99,
         pawns: [-1, -1, -1, -1]
       };
     }
@@ -620,6 +691,7 @@ label.field{display:block;font-size:.9rem;color:var(--muted);margin-bottom:6px}
       clearTimers();
       if (unsubscribeRoom) { unsubscribeRoom(); unsubscribeRoom = null; }
       state.status = 'lobby';
+      window.__prevSnap = null; state.swapMode = 0; state.swapSrc = null;
       state.isOnline = false;
       state.roomCode = null;
       state.missileTargeting = false;
@@ -635,6 +707,7 @@ label.field{display:block;font-size:.9rem;color:var(--muted);margin-bottom:6px}
     function subscribeRoom(code) {
       if (unsubscribeRoom) unsubscribeRoom();
       const { db, ref, onValue } = window.firebaseDB;
+      window.__prevSnap = null;
       unsubscribeRoom = onValue(ref(db, `rooms/${code}`), (snap) => {
         const d = snap.val();
         if (!d) return;
@@ -644,12 +717,14 @@ label.field{display:block;font-size:.9rem;color:var(--muted);margin-bottom:6px}
           shieldTurnsLeft: p.shieldTurnsLeft ?? 0,
           lastShieldTurn: p.lastShieldTurn ?? -99,
           lastMissileTurn: p.lastMissileTurn ?? -99,
+          lastSwapTurn: p.lastSwapTurn ?? -99,
           pawns: normalizeArray(p.pawns)
         }));
         state.turn = d.turn ?? 0;
         state.globalTurn = d.globalTurn ?? 0;
         state.lastShieldGlobalTurn = d.lastShieldGlobalTurn ?? -99;
         state.lastMissileGlobalTurn = d.lastMissileGlobalTurn ?? -99;
+        state.lastSwapGlobalTurn = d.lastSwapGlobalTurn ?? -99;
         state.diceValue = d.diceValue ?? 0;
         state.rawDice = d.rawDice ?? 0;
         state.hasRolled = !!d.hasRolled;
@@ -662,6 +737,7 @@ label.field{display:block;font-size:.9rem;color:var(--muted);margin-bottom:6px}
           if (SFX[d.lastSfx.type]) SFX[d.lastSfx.type]();
           if (d.lastSfx.type === 'missile') triggerBoardShake(d.lastSfx.bombedCell, '💥');
           if (d.lastSfx.type === 'missileBreak') triggerBoardShake(d.lastSfx.bombedCell, '🛡️💥');
+          if (d.lastSfx.type === 'swap') swapFx(normalizeArray(d.lastSfx.bombedCell));
         }
 
         if (state.status === 'waiting') {
@@ -829,6 +905,8 @@ label.field{display:block;font-size:.9rem;color:var(--muted);margin-bottom:6px}
       state.rawDice = 0;
       state.hasRolled = false;
       state.missileTargeting = false;
+      state.swapMode = 0; state.swapSrc = null; state.lastSwapGlobalTurn = -99;
+      window.__prevSnap = null;
       state.winner = null;
 
       state.players = [
@@ -957,10 +1035,10 @@ label.field{display:block;font-size:.9rem;color:var(--muted);margin-bottom:6px}
 
       board.querySelectorAll('.pawn-wrap').forEach(el => el.remove());
       board.querySelectorAll('.cell').forEach(c => {
-        c.classList.remove('targetable', 'has-enemy', 'multi-pawns');
+        c.classList.remove('targetable', 'has-enemy', 'multi-pawns', 'swap-src', 'swap-tgt', 'swap-sel');
       });
 
-      board.classList.toggle('missile-mode', state.missileTargeting && isHumanTurn());
+      board.classList.toggle('missile-mode', (state.missileTargeting || !!state.swapMode) && isHumanTurn());
 
       const activeP = state.players[state.turn];
       if (!activeP) return;
@@ -971,6 +1049,7 @@ label.field{display:block;font-size:.9rem;color:var(--muted);margin-bottom:6px}
       document.getElementById('badge-x2').className = `tag ${activeP.doubleDice ? 'active' : ''}`;
       document.getElementById('badge-shield').className = `tag ${activeP.shielded ? 'active' : ''}`;
       document.getElementById('badge-missile').className = `tag ${activeP.hasMissile ? 'active' : ''}`;
+      document.getElementById('badge-swap').className = `tag ${activeP.hasSwap ? 'active' : ''}`;
 
       const btnRoll = document.getElementById('btn-roll');
       if (state.winner) {
@@ -993,6 +1072,16 @@ label.field{display:block;font-size:.9rem;color:var(--muted);margin-bottom:6px}
         btnMissile.innerText = state.missileTargeting ? "Batalkan bidikan" : "Bidik rudal";
       } else {
         btnMissile.classList.add('hidden');
+      }
+
+      const btnSwap = document.getElementById('btn-swap');
+      if (!state.winner && activeP.hasSwap && isHumanTurn() && !state.hasRolled) {
+        btnSwap.classList.remove('hidden');
+        btnSwap.classList.toggle('swap-on', !!state.swapMode);
+        btnSwap.innerText = state.swapMode === 1 ? 'Batal · pilih pionmu di jalur'
+          : state.swapMode === 2 ? 'Batal · pilih pion musuh' : 'Tukar posisi';
+      } else {
+        btnSwap.classList.add('hidden');
       }
 
       document.getElementById('players-status').innerHTML = state.players.map((p, idx) => {
@@ -1031,12 +1120,13 @@ label.field{display:block;font-size:.9rem;color:var(--muted);margin-bottom:6px}
           const wrap = document.createElement('div');
           wrap.className = `pawn-wrap ${p.shielded && pos >= 0 && pos <= 50 ? 'shielded' : ''}`;
           wrap.innerHTML = createPawnSVG(pIdx);
+          wrap.dataset.pid = `${pIdx}-${pawnIdx}`;
 
           const canMove = !state.winner &&
                           pIdx === state.turn &&
                           isHumanTurn() &&
                           state.hasRolled &&
-                          !state.missileTargeting &&
+                          !state.missileTargeting && !state.swapMode &&
                           canMovePawn(pos, state.diceValue);
 
           if (canMove) {
@@ -1062,11 +1152,32 @@ label.field{display:block;font-size:.9rem;color:var(--muted);margin-bottom:6px}
       if (state.missileTargeting && isHumanTurn()) {
         TRACK_COORDS.forEach(([r, c], idx) => {
           const cell = document.getElementById(`cell-${r}-${c}`);
-          if (!cell) return;
+          if (!cell || SAFE_INDICES.includes(idx)) return;
           cell.classList.add('targetable');
           if (enemyOnTrack.has(idx)) cell.classList.add('has-enemy');
         });
       }
+
+      if (state.swapMode && isHumanTurn()) {
+        const me = state.turn, mine = state.players[me].pawns;
+        const mark = (g, cls) => {
+          const [r, c] = TRACK_COORDS[g];
+          document.getElementById(`cell-${r}-${c}`)?.classList.add(cls);
+        };
+        if (state.swapMode === 2 && !(mine[state.swapSrc] >= 0 && mine[state.swapSrc] <= 50)) state.swapMode = 1;
+        if (state.swapMode === 1) {
+          mine.forEach((x, i) => {
+            if (x >= 0 && x <= 50 && swapTargetsFor(me, i).length) mark(getGlobalTrackIndex(me, x), 'swap-src');
+          });
+        } else {
+          mark(getGlobalTrackIndex(me, mine[state.swapSrc]), 'swap-sel');
+          swapTargetsFor(me, state.swapSrc).forEach(t => mark(t.g, 'swap-tgt'));
+        }
+      }
+
+      const snap = state.players.map(pl => pl.pawns.slice());
+      runPawnFx(window.__prevSnap, snap);
+      window.__prevSnap = snap;
     }
 
     // ==========================================
@@ -1077,6 +1188,7 @@ label.field{display:block;font-size:.9rem;color:var(--muted);margin-bottom:6px}
       if (!fromBot && !isHumanTurn()) return;
 
       let sfxType = 'dice';
+      state.swapMode = 0; state.swapSrc = null;
       SFX.dice();
       const p = state.players[state.turn];
       p.turnCount += 1;
@@ -1096,7 +1208,7 @@ label.field{display:block;font-size:.9rem;color:var(--muted);margin-bottom:6px}
         (state.globalTurn - state.lastShieldGlobalTurn) >= POWERUP_CONFIG.SHIELD_GLOBAL_GAP &&
         (p.turnCount - (p.lastShieldTurn ?? -99)) >= POWERUP_CONFIG.SHIELD_PERSONAL_CD;
 
-      if (canDropShield && Math.random() < POWERUP_CONFIG.SHIELD_CHANCE) {
+      if (canDropShield && Math.random() < POWERUP_CONFIG.SHIELD_CHANCE * powerupLuck(state.turn)) {
         p.shielded = true;
         p.shieldTurnsLeft = POWERUP_CONFIG.SHIELD_DURATION_TURNS;
         p.lastShieldTurn = p.turnCount;
@@ -1115,11 +1227,24 @@ label.field{display:block;font-size:.9rem;color:var(--muted);margin-bottom:6px}
         (state.globalTurn - state.lastMissileGlobalTurn) >= POWERUP_CONFIG.MISSILE_GLOBAL_GAP &&
         (p.turnCount - (p.lastMissileTurn ?? -99)) >= POWERUP_CONFIG.MISSILE_PERSONAL_CD;
 
-      if (canDropMissile && Math.random() < POWERUP_CONFIG.MISSILE_CHANCE) {
+      if (canDropMissile && Math.random() < POWERUP_CONFIG.MISSILE_CHANCE * powerupLuck(state.turn)) {
         p.hasMissile = true;
         p.lastMissileTurn = p.turnCount;
         state.lastMissileGlobalTurn = state.globalTurn;
         addLog(`🚀 LANGKA! ${p.name} menemukan item RUDAL!`);
+      }
+
+      // 2b. Tukar posisi - sangat langka, maks 1 pemegang, hanya dipakai sebelum melempar dadu
+      const canDropSwap =
+        !p.hasSwap && hasOwnPawnOnTrack && hasEnemyPawnOnTrack &&
+        state.players.filter(pl => pl.hasSwap).length < POWERUP_CONFIG.SWAP_MAX_HOLDERS &&
+        (state.globalTurn - state.lastSwapGlobalTurn) >= POWERUP_CONFIG.SWAP_GLOBAL_GAP &&
+        (p.turnCount - (p.lastSwapTurn ?? -99)) >= POWERUP_CONFIG.SWAP_PERSONAL_CD;
+      if (canDropSwap && Math.random() < POWERUP_CONFIG.SWAP_CHANCE * powerupLuck(state.turn)) {
+        p.hasSwap = true;
+        p.lastSwapTurn = p.turnCount;
+        state.lastSwapGlobalTurn = state.globalTurn;
+        addLog(`${p.name} mendapat item TUKAR POSISI!`);
       }
 
       // 3. Tiap 3x Putaran Boost Dadu x2 Random
@@ -1183,6 +1308,7 @@ label.field{display:block;font-size:.9rem;color:var(--muted);margin-bottom:6px}
 
       let sfxType = 'step';
       let gotKill = false;
+      let gotFinish = false;
       SFX.step();
 
       if (pos === -1 && state.diceValue >= 6) {
@@ -1191,6 +1317,7 @@ label.field{display:block;font-size:.9rem;color:var(--muted);margin-bottom:6px}
       } else if (pos >= 0) {
         p.pawns[pawnIdx] = Math.min(56, pos + state.diceValue);
         if (p.pawns[pawnIdx] === 56) {
+          gotFinish = true;
           SFX.boost();
           sfxType = 'boost';
           addLog(`🏁 Pion ${p.name} berhasil masuk FINISH!`);
@@ -1201,6 +1328,7 @@ label.field{display:block;font-size:.9rem;color:var(--muted);margin-bottom:6px}
             gotKill = true;
           } else if (hitResult === 'shield') {
             sfxType = 'shield';
+            p.pawns[pawnIdx] = -1;
           }
         }
       }
@@ -1215,7 +1343,7 @@ label.field{display:block;font-size:.9rem;color:var(--muted);margin-bottom:6px}
         return;
       }
 
-      if (state.rawDice === 6 || gotKill) {
+      if (state.rawDice === 6 || gotKill || gotFinish) {
         state.hasRolled = false;
         state.missileTargeting = false;
         addLog(`🔥 ${p.name} dapat giliran tambahan!`);
@@ -1233,25 +1361,33 @@ label.field{display:block;font-size:.9rem;color:var(--muted);margin-bottom:6px}
       const gIdx = getGlobalTrackIndex(attackerIdx, relPos);
       if (SAFE_INDICES.includes(gIdx)) return null;
 
-      let result = null;
+      const attacker = state.players[attackerIdx];
+      const victims = [];
+      let shieldOwner = null;
       state.players.forEach((enemy, eIdx) => {
         if (eIdx === attackerIdx) return;
         enemy.pawns.forEach((ePos, epIdx) => {
           if (ePos >= 0 && ePos <= 50 && getGlobalTrackIndex(eIdx, ePos) === gIdx) {
-            if (enemy.shielded) {
-              SFX.shield();
-              if (!result) result = 'shield';
-              addLog(`🛡️ Pion ${enemy.name} selamat dari injakan karena punya PROTEKSI!`);
-            } else {
-              SFX.kill();
-              result = 'kill';
-              enemy.pawns[epIdx] = -1;
-              addLog(`💥 ${state.players[attackerIdx].name} meng-kill pion ${enemy.name} kembali ke markas!`);
-            }
+            if (enemy.shielded) shieldOwner = enemy;
+            else victims.push([enemy, epIdx]);
           }
         });
       });
-      return result;
+
+      // Pion berperisai menolak penyerang: penyerang yang kembali ke markas
+      if (shieldOwner) {
+        SFX.shield();
+        addLog(`Pion ${attacker.name} terpental oleh PROTEKSI ${shieldOwner.name} dan kembali ke markas!`);
+        return 'shield';
+      }
+      if (victims.length) {
+        SFX.kill();
+        victims.forEach(([enemy, epIdx]) => { enemy.pawns[epIdx] = -1; });
+        const names = [...new Set(victims.map(v => v[0].name))].join(', ');
+        addLog(`${attacker.name} meng-kill pion ${names} kembali ke markas!`);
+        return 'kill';
+      }
+      return null;
     }
 
     // --- KEMUDAHAN SENTUH KOTAK DI HP ---
@@ -1274,6 +1410,7 @@ label.field{display:block;font-size:.9rem;color:var(--muted);margin-bottom:6px}
       if (state.winner || !isHumanTurn()) return;
       SFX.step();
       state.missileTargeting = !state.missileTargeting;
+      state.swapMode = 0; state.swapSrc = null;
       addLog(state.missileTargeting
         ? "🎯 Ketuk kotak merah (berisi musuh) atau kotak jalur mana saja untuk menembak rudal!"
         : "Mode rudal dibatalkan."
@@ -1288,6 +1425,7 @@ label.field{display:block;font-size:.9rem;color:var(--muted);margin-bottom:6px}
         fireMissileAt(targetGlobalIdx, false);
         return;
       }
+      if (state.swapMode) { handleSwapClick(targetGlobalIdx); return; }
 
       if (state.hasRolled) {
         const p = state.players[state.turn];
@@ -1301,6 +1439,10 @@ label.field{display:block;font-size:.9rem;color:var(--muted);margin-bottom:6px}
     function fireMissileAt(targetGlobalIdx, fromBot = false) {
       const p = state.players[state.turn];
       if (!p.hasMissile) return;
+      if (SAFE_INDICES.includes(targetGlobalIdx)) {
+        if (!fromBot) toast('Kotak bintang dan kotak start aman dari rudal');
+        return;
+      }
 
       p.hasMissile = false;
       state.missileTargeting = false;
@@ -1353,6 +1495,7 @@ label.field{display:block;font-size:.9rem;color:var(--muted);margin-bottom:6px}
       clearTimers();
       state.hasRolled = false;
       state.missileTargeting = false;
+      state.swapMode = 0; state.swapSrc = null;
       state.turn = (state.turn + 1) % state.players.length;
 
       const nextP = state.players[state.turn];
@@ -1382,6 +1525,14 @@ label.field{display:block;font-size:.9rem;color:var(--muted);margin-bottom:6px}
         const bot = state.players[state.turn];
         if (!bot || !bot.isBot || state.winner) return;
 
+        if (bot.hasSwap && !state.hasRolled) {
+          const best = findBestSwap(state.turn);
+          if (best && best.score >= 8) {
+            performSwap(state.turn, best.ai, best.b, best.bi);
+            botTimer = setTimeout(() => rollDice(true), 800);
+            return;
+          }
+        }
         if (bot.hasMissile) {
           const targetCell = findBestMissileTarget(state.turn);
           if (targetCell !== -1) {
@@ -1402,6 +1553,7 @@ label.field{display:block;font-size:.9rem;color:var(--muted);margin-bottom:6px}
         enemy.pawns.forEach(pos => {
           if (pos >= 0 && pos <= 50) {
             const gIdx = getGlobalTrackIndex(eIdx, pos);
+            if (SAFE_INDICES.includes(gIdx)) return;
             if (enemy.shielded) {
               shieldedCounts[gIdx] = (shieldedCounts[gIdx] || 0) + 1;
             } else {
@@ -1455,6 +1607,7 @@ label.field{display:block;font-size:.9rem;color:var(--muted);margin-bottom:6px}
         globalTurn: state.globalTurn,
         lastShieldGlobalTurn: state.lastShieldGlobalTurn,
         lastMissileGlobalTurn: state.lastMissileGlobalTurn,
+        lastSwapGlobalTurn: state.lastSwapGlobalTurn,
         diceValue: state.diceValue,
         rawDice: state.rawDice,
         hasRolled: state.hasRolled,
@@ -1507,13 +1660,170 @@ label.field{display:block;font-size:.9rem;color:var(--muted);margin-bottom:6px}
       t.textContent = state.winner ? `${state.winner} menang` : `Giliran ${p.name}`;
       t.dataset.c = state.turn;
       document.getElementById('winner-overlay').classList.toggle('hidden', !state.winner);
-      if (state.winner) document.getElementById('winner-name').textContent = state.winner;
+      if (state.winner) {
+        document.getElementById('winner-name').textContent = state.winner;
+        if (lastWinnerKey !== state.winner) { lastWinnerKey = state.winner; launchConfetti(); }
+      } else { lastWinnerKey = null; }
     }
 
     document.getElementById('pawn-defs').innerHTML = PLAYER_META.map((m, i) =>
       `<radialGradient id="pg${i}" cx="0.35" cy="0.3" r="0.85"><stop offset="0" stop-color="${m.light}"/><stop offset="0.45" stop-color="${m.main}"/><stop offset="1" stop-color="${m.dark}"/></radialGradient>`
     ).join('');
     document.getElementById('hero-pawns').innerHTML = [0, 1, 2, 3].map(i => createPawnSVG(i)).join('');
+  
+    // ==========================================
+    // Penyeimbang item, tukar posisi & animasi
+    // ==========================================
+    // Pemain yang tertinggal lebih sering dapat item, pemain yang memimpin lebih jarang.
+    function powerupLuck(i) {
+      const prog = state.players.map(pl => pl.pawns.reduce((a, x) => a + Math.max(x, 0), 0));
+      const mx = Math.max(...prog), mn = Math.min(...prog);
+      if (mx === mn) return 1;
+      return prog[i] === mn ? 1.6 : prog[i] === mx ? 0.5 : 1;
+    }
+
+    function relFromGlobal(p, g) { return ((g - START_OFFSETS[p]) % 52 + 52) % 52; }
+    function pawnsAtGlobal(g) {
+      let n = 0;
+      state.players.forEach((pl, pi) => pl.pawns.forEach(x => {
+        if (x >= 0 && x <= 50 && getGlobalTrackIndex(pi, x) === g) n++;
+      }));
+      return n;
+    }
+    // Syarat tukar: dua pion di jalur, bukan kotak start berwarna, tidak berperisai,
+    // masing-masing sendirian di kotaknya (agar tidak ada dua warna bergabung).
+    function canSwap(a, ai, b, bi) {
+      const pa = state.players[a].pawns[ai], pb = state.players[b].pawns[bi];
+      if (!(pa >= 0 && pa <= 50 && pb >= 0 && pb <= 50)) return false;
+      if (state.players[b].shielded) return false;
+      const ga = getGlobalTrackIndex(a, pa), gb = getGlobalTrackIndex(b, pb);
+      if (START_OFFSETS.includes(ga) || START_OFFSETS.includes(gb)) return false;
+      if (pawnsAtGlobal(ga) !== 1 || pawnsAtGlobal(gb) !== 1) return false;
+      return relFromGlobal(a, gb) <= 50 && relFromGlobal(b, ga) <= 50;
+    }
+    function swapTargetsFor(a, ai) {
+      const out = [];
+      state.players.forEach((pl, b) => {
+        if (b === a) return;
+        pl.pawns.forEach((x, bi) => {
+          if (canSwap(a, ai, b, bi)) out.push({ b, bi, g: getGlobalTrackIndex(b, x) });
+        });
+      });
+      return out;
+    }
+    function activateSwapMode() {
+      if (state.winner || !isHumanTurn() || state.hasRolled || !state.players[state.turn].hasSwap) return;
+      SFX.step();
+      if (state.swapMode) { state.swapMode = 0; state.swapSrc = null; }
+      else {
+        state.swapMode = 1; state.swapSrc = null; state.missileTargeting = false;
+        toast('Pilih pionmu yang menyala biru');
+      }
+      renderAll();
+    }
+    function handleSwapClick(g) {
+      const me = state.turn, p = state.players[me];
+      const ownHere = p.pawns.map((x, i) => (x >= 0 && x <= 50 && getGlobalTrackIndex(me, x) === g) ? i : -1).filter(i => i >= 0);
+      if (state.swapMode === 1) {
+        if (ownHere.length !== 1) return toast('Pilih satu pionmu yang menyala biru');
+        if (!swapTargetsFor(me, ownHere[0]).length) return toast('Pion ini tidak punya target yang bisa ditukar');
+        state.swapSrc = ownHere[0]; state.swapMode = 2; renderAll();
+        return;
+      }
+      if (ownHere.includes(state.swapSrc)) { state.swapMode = 1; state.swapSrc = null; renderAll(); return; }
+      const t = swapTargetsFor(me, state.swapSrc).find(x => x.g === g);
+      if (!t) return toast('Target tidak valid: berperisai, kotak start, atau ada lebih dari satu pion');
+      performSwap(me, state.swapSrc, t.b, t.bi);
+    }
+    function performSwap(a, ai, b, bi) {
+      const A = state.players[a], B = state.players[b];
+      const ga = getGlobalTrackIndex(a, A.pawns[ai]), gb = getGlobalTrackIndex(b, B.pawns[bi]);
+      A.pawns[ai] = relFromGlobal(a, gb);
+      B.pawns[bi] = relFromGlobal(b, ga);
+      A.hasSwap = false;
+      state.swapMode = 0; state.swapSrc = null;
+      SFX.swap();
+      swapFx([ga, gb]);
+      addLog(`${A.name} menukar posisi pionnya dengan pion ${B.name}!`);
+      syncOnlineState('swap', [ga, gb]);
+      renderAll();
+    }
+    function findBestSwap(botIdx) {
+      let best = null;
+      state.players[botIdx].pawns.forEach((pa, ai) => {
+        if (!(pa >= 0 && pa <= 50)) return;
+        swapTargetsFor(botIdx, ai).forEach(t => {
+          const pb = state.players[t.b].pawns[t.bi];
+          const score = (relFromGlobal(botIdx, t.g) - pa) + 0.6 * (pb - relFromGlobal(t.b, getGlobalTrackIndex(botIdx, pa)));
+          if (!best || score > best.score) best = { ai, b: t.b, bi: t.bi, score };
+        });
+      });
+      return best;
+    }
+
+    function cellForPos(p, pos) {
+      const [r, c] = pos <= 50 ? TRACK_COORDS[getGlobalTrackIndex(p, pos)] : HOME_PATHS[p][pos - 51];
+      return document.getElementById(`cell-${r}-${c}`);
+    }
+    function killFx(p, pos) {
+      const cell = cellForPos(p, pos);
+      if (!cell) return;
+      const fx = document.createElement('div');
+      fx.className = 'kill-fx';
+      fx.style.setProperty('--fc', PLAYER_META[p].main);
+      fx.innerHTML = `<div class="ghost">${createPawnSVG(p)}</div>`;
+      cell.appendChild(fx);
+      setTimeout(() => fx.remove(), 1000);
+      triggerBoardShake();
+    }
+    function homeFx(p) {
+      const fx = document.createElement('div');
+      fx.className = 'home-fx';
+      fx.style.setProperty('--fc', PLAYER_META[p].main);
+      for (let i = 0; i < 12; i++) fx.innerHTML += `<i style="--a:${i * 30}deg"></i>`;
+      document.getElementById('board').appendChild(fx);
+      setTimeout(() => fx.remove(), 1100);
+    }
+    function swapFx(list) {
+      (list || []).forEach(g => {
+        const t = TRACK_COORDS[g]; if (!t) return;
+        const cell = document.getElementById(`cell-${t[0]}-${t[1]}`);
+        if (!cell) return;
+        const fx = document.createElement('div');
+        fx.className = 'swap-fx';
+        cell.appendChild(fx);
+        setTimeout(() => fx.remove(), 800);
+      });
+    }
+    function runPawnFx(prev, snap) {
+      if (!prev || prev.length !== snap.length) return;
+      const board = document.getElementById('board');
+      snap.forEach((pawns, p) => pawns.forEach((b, i) => {
+        const a = prev[p] && prev[p][i];
+        if (a === undefined || a === b) return;
+        if (b === -1 && a >= 0 && a < 56) killFx(p, a);
+        else if (b === 56) homeFx(p);
+        else if (b >= 0) board.querySelector(`.pawn-wrap[data-pid="${p}-${i}"]`)?.classList.add('landed');
+      }));
+    }
+    let lastWinnerKey = null;
+    function launchConfetti() {
+      const ov = document.getElementById('winner-overlay');
+      ov.querySelector('.confetti')?.remove();
+      const box = document.createElement('div');
+      box.className = 'confetti';
+      const cols = ['#c9453a', '#4a9468', '#eeb53a', '#3f74ac', '#c9a24d', '#f3ead6'];
+      for (let i = 0; i < 70; i++) {
+        const b = document.createElement('b');
+        b.style.left = Math.random() * 100 + '%';
+        b.style.background = cols[i % cols.length];
+        b.style.animationDuration = 2.2 + Math.random() * 2 + 's';
+        b.style.animationDelay = Math.random() * 0.8 + 's';
+        b.style.transform = `rotate(${Math.random() * 360}deg)`;
+        box.appendChild(b);
+      }
+      ov.appendChild(box);
+    }
   </script>
 </body>
 </html>
