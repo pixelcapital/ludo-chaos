@@ -76,6 +76,16 @@ label.field{display:block;font-size:.9rem;color:var(--muted);margin-bottom:6px}
 .room-code-text{font-family:var(--serif);font-size:2.3rem;letter-spacing:.28em;color:var(--brass)}
 .room-code-box .btn{width:auto;margin:0;padding:9px 16px}
 
+/* pilih warna player */
+.color-picker{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+.color-opt{display:flex;align-items:center;justify-content:center;gap:5px;padding:8px 4px;border-radius:10px;border:1px solid #4a3a2e;
+  background:#1d1511;color:var(--muted);font-size:.78rem;font-weight:700;cursor:pointer;white-space:nowrap;
+  transition:border-color .15s,background .15s,color .15s}
+.color-opt .swatch{width:10px;height:10px;border-radius:50%;background:var(--pc);flex:none}
+.color-opt:hover:not(:disabled){border-color:rgba(201,162,77,.6);color:var(--paper)}
+.color-opt.active{border-color:var(--brass);background:rgba(201,162,77,.16);color:var(--paper);box-shadow:0 0 0 1px rgba(201,162,77,.4) inset}
+.color-opt:disabled{opacity:.35;cursor:not-allowed;text-decoration:line-through}
+
 /* game */
 #game-container{display:flex;flex-wrap:wrap;gap:28px;justify-content:center;align-items:flex-start;padding-top:6px}
 .board-wrapper{padding:14px;border-radius:20px;background:linear-gradient(145deg,#6a4529,var(--wood-d));
@@ -226,6 +236,13 @@ body{background:radial-gradient(70% 50% at 15% 0%,rgba(201,162,77,.16),transpare
       <div id="server-status" class="server-status">Menghubungkan ke server…</div>
       <label class="field" for="nickname">Nama panggilan</label>
       <input type="text" id="nickname" placeholder="Contoh: KaptenRudal" maxlength="14" autocomplete="off" />
+      <label class="field" style="margin-top:12px">Pilih warna pion</label>
+      <div class="color-picker" id="lobby-color-picker" role="radiogroup" aria-label="Pilih warna pion">
+        <button type="button" class="color-opt c0 active" data-color="0" onclick="selectPreferredColor(0)"><span class="swatch"></span>Merah</button>
+        <button type="button" class="color-opt c1" data-color="1" onclick="selectPreferredColor(1)"><span class="swatch"></span>Hijau</button>
+        <button type="button" class="color-opt c2" data-color="2" onclick="selectPreferredColor(2)"><span class="swatch"></span>Kuning</button>
+        <button type="button" class="color-opt c3" data-color="3" onclick="selectPreferredColor(3)"><span class="swatch"></span>Biru</button>
+      </div>
       <button id="btn-create" class="btn primary" onclick="createRoom()">Buat room baru</button>
       <div class="join-row">
         <input type="text" id="room-code-input" placeholder="Kode room" maxlength="4" style="text-transform:uppercase" autocomplete="off" />
@@ -245,6 +262,8 @@ body{background:radial-gradient(70% 50% at 15% 0%,rgba(201,162,77,.16),transpare
       <button class="btn outline" onclick="copyRoomCode()">Salin</button>
     </div>
     <div id="lobby-players"></div>
+    <label class="field" style="margin-top:12px">Ganti warna pionmu</label>
+    <div class="color-picker" id="waiting-color-picker" role="radiogroup" aria-label="Ganti warna pion"></div>
     <button id="btn-start-online" class="btn primary" onclick="startOnlineGame()">Mulai pertandingan</button>
     <p id="waiting-guest-note" class="hidden" style="font-size:.88rem;color:var(--muted);text-align:center">Menunggu pembuat room memulai pertandingan…</p>
     <button class="link-btn" onclick="backToLobby()">Kembali ke lobby</button>
@@ -371,7 +390,7 @@ body{background:radial-gradient(70% 50% at 15% 0%,rgba(201,162,77,.16),transpare
       MISSILE_GLOBAL_GAP: 5,       // Minimal jarak 5 giliran antar pembagian rudal
       MISSILE_PERSONAL_CD: 3,      // Minimal 3 putaran pemain yg sama baru bisa dapat lagi
       MISSILE_MAX_HOLDERS: 2,
-      SWAP_CHANCE: 0.08, SWAP_GLOBAL_GAP: 8, SWAP_PERSONAL_CD: 4, SWAP_MAX_HOLDERS: 1,      // Maksimal 2 pemain yg boleh menyimpan rudal serentak
+      SWAP_CHANCE: 0.08, SWAP_GLOBAL_GAP: 8, SWAP_PERSONAL_CD: 4, SWAP_MAX_HOLDERS: 1,
 
       BOOST_CHANCE: 0.55           // Peluang boost dadu x2 di tiap kelipatan 3 putaran
     };
@@ -457,7 +476,6 @@ body{background:radial-gradient(70% 50% at 15% 0%,rgba(201,162,77,.16),transpare
         if (!soundEnabled) return;
         initAudio();
         const now = audioCtx.currentTime;
-        // Efek perisai pecah (nada kaca turun cepat + derau tajam)
         [1400, 980, 620, 340].forEach((freq, idx) => {
           const osc = audioCtx.createOscillator();
           const gain = audioCtx.createGain();
@@ -613,6 +631,7 @@ body{background:radial-gradient(70% 50% at 15% 0%,rgba(201,162,77,.16),transpare
     let botTimer = null;
     let autoSkipTimer = null;
     let lastPlayedSfxId = 0;
+    let preferredColorIdx = 0;
 
     let state = {
       roomCode: null,
@@ -636,15 +655,32 @@ body{background:radial-gradient(70% 50% at 15% 0%,rgba(201,162,77,.16),transpare
       winner: null
     };
 
+    function selectPreferredColor(cIdx) {
+      preferredColorIdx = Number(cIdx);
+      if (Number.isNaN(preferredColorIdx) || preferredColorIdx < 0 || preferredColorIdx > 3) preferredColorIdx = 0;
+      localStorage.setItem('ludo_color', String(preferredColorIdx));
+      document.querySelectorAll('#lobby-color-picker .color-opt').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.dataset.color) === preferredColorIdx);
+      });
+    }
+
+    function getColorIdx(pIdx) {
+      const c = state.players[pIdx]?.colorIdx;
+      return (c !== undefined && c !== null) ? Number(c) : pIdx;
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
       const saved = localStorage.getItem('ludo_nickname');
       if (saved) document.getElementById('nickname').value = saved;
+      const savedColor = localStorage.getItem('ludo_color');
+      if (savedColor !== null) selectPreferredColor(Number(savedColor));
     });
 
-    function createPlayerObj(name, idx, isBot = false) {
+    function createPlayerObj(name, colorIdx, isBot = false) {
       return {
-        name: name || `Player ${idx + 1}`,
-        color: PLAYER_META[idx].label,
+        name: name || `Player ${colorIdx + 1}`,
+        colorIdx: colorIdx,
+        color: PLAYER_META[colorIdx].label,
         isBot: !!isBot,
         turnCount: 0,
         doubleDice: false,
@@ -695,6 +731,7 @@ body{background:radial-gradient(70% 50% at 15% 0%,rgba(201,162,77,.16),transpare
       state.isOnline = false;
       state.roomCode = null;
       state.missileTargeting = false;
+      document.getElementById('winner-overlay').classList.add('hidden');
       document.getElementById('waiting-screen').classList.add('hidden');
       document.getElementById('game-container').classList.add('hidden');
       document.getElementById('online-room-banner').classList.add('hidden');
@@ -704,6 +741,52 @@ body{background:radial-gradient(70% 50% at 15% 0%,rgba(201,162,77,.16),transpare
     // ==========================================
     // 🌐 ONLINE ROOM (FIREBASE)
     // ==========================================
+    function renderWaitingColorPicker() {
+      const box = document.getElementById('waiting-color-picker');
+      if (!box) return;
+      const myColor = getColorIdx(state.myPlayerIdx);
+      const takenByOthers = new Set(
+        state.players
+          .map((p, i) => (i === state.myPlayerIdx ? -1 : getColorIdx(i)))
+          .filter(c => c >= 0)
+      );
+      box.innerHTML = PLAYER_META.map((m, cIdx) => {
+        const isMine = cIdx === myColor;
+        const isTaken = takenByOthers.has(cIdx);
+        return `<button type="button" class="color-opt c${cIdx}${isMine ? ' active' : ''}" ${isTaken ? 'disabled title="Sudah dipakai pemain lain"' : ''} onclick="changeOnlineColor(${cIdx})"><span class="swatch"></span>${m.label}</button>`;
+      }).join('');
+    }
+
+    async function changeOnlineColor(cIdx) {
+      if (!state.isOnline || state.status !== 'waiting' || !window.firebaseDB?.ready) return;
+      if (getColorIdx(state.myPlayerIdx) === cIdx) return;
+      try {
+        const { db, ref, get, update } = window.firebaseDB;
+        const roomRef = ref(db, `rooms/${state.roomCode}`);
+        const snap = await get(roomRef);
+        if (!snap.exists()) return;
+        const data = snap.val();
+        if (data.status !== 'waiting') return;
+        const players = normalizeArray(data.players);
+        const takenByOthers = players.some((p, i) => i !== state.myPlayerIdx && (p.colorIdx ?? i) === cIdx);
+        if (takenByOthers) {
+          toast(`Warna ${PLAYER_META[cIdx].label} sudah dipakai pemain lain`);
+          renderWaitingColorPicker();
+          return;
+        }
+        players[state.myPlayerIdx] = {
+          ...players[state.myPlayerIdx],
+          colorIdx: cIdx,
+          color: PLAYER_META[cIdx].label
+        };
+        selectPreferredColor(cIdx);
+        await update(roomRef, { players });
+        SFX.step();
+      } catch (err) {
+        toast('Gagal mengganti warna');
+      }
+    }
+
     function subscribeRoom(code) {
       if (unsubscribeRoom) unsubscribeRoom();
       const { db, ref, onValue } = window.firebaseDB;
@@ -712,14 +795,19 @@ body{background:radial-gradient(70% 50% at 15% 0%,rgba(201,162,77,.16),transpare
         const d = snap.val();
         if (!d) return;
 
-        state.players = normalizeArray(d.players).map(p => ({
-          ...p,
-          shieldTurnsLeft: p.shieldTurnsLeft ?? 0,
-          lastShieldTurn: p.lastShieldTurn ?? -99,
-          lastMissileTurn: p.lastMissileTurn ?? -99,
-          lastSwapTurn: p.lastSwapTurn ?? -99,
-          pawns: normalizeArray(p.pawns)
-        }));
+        state.players = normalizeArray(d.players).map((p, i) => {
+          const cIdx = (p.colorIdx !== undefined && p.colorIdx !== null) ? Number(p.colorIdx) : i;
+          return {
+            ...p,
+            colorIdx: cIdx,
+            color: p.color || PLAYER_META[cIdx].label,
+            shieldTurnsLeft: p.shieldTurnsLeft ?? 0,
+            lastShieldTurn: p.lastShieldTurn ?? -99,
+            lastMissileTurn: p.lastMissileTurn ?? -99,
+            lastSwapTurn: p.lastSwapTurn ?? -99,
+            pawns: normalizeArray(p.pawns)
+          };
+        });
         state.turn = d.turn ?? 0;
         state.globalTurn = d.globalTurn ?? 0;
         state.lastShieldGlobalTurn = d.lastShieldGlobalTurn ?? -99;
@@ -742,8 +830,9 @@ body{background:radial-gradient(70% 50% at 15% 0%,rgba(201,162,77,.16),transpare
 
         if (state.status === 'waiting') {
           document.getElementById('lobby-players').innerHTML = state.players
-            .map((p, i) => `<div class="player-row c${i}"><span class="swatch"></span><span class="pname"><b>${esc(p.name)}</b></span><span style="color:var(--muted)">${p.color}</span></div>`)
+            .map((p, i) => `<div class="player-row c${getColorIdx(i)}"><span class="swatch"></span><span class="pname"><b>${esc(p.name)}</b></span><span style="color:var(--muted)">${p.color}</span></div>`)
             .join('');
+          renderWaitingColorPicker();
         } else {
           document.getElementById('waiting-screen').classList.add('hidden');
           document.getElementById('game-container').classList.remove('hidden');
@@ -781,8 +870,9 @@ body{background:radial-gradient(70% 50% at 15% 0%,rgba(201,162,77,.16),transpare
         state.globalTurn = 0;
         state.lastShieldGlobalTurn = -99;
         state.lastMissileGlobalTurn = -99;
-        state.players = [createPlayerObj(nick, 0, false)];
-        state.logs = [`Room ${code} dibuat oleh ${nick}.`];
+        state.lastSwapGlobalTurn = -99;
+        state.players = [createPlayerObj(nick, preferredColorIdx, false)];
+        state.logs = [`Room ${code} dibuat oleh ${nick} (${PLAYER_META[preferredColorIdx].label}).`];
 
         const { db, ref, set } = window.firebaseDB;
         await set(ref(db, `rooms/${code}`), {
@@ -791,6 +881,7 @@ body{background:radial-gradient(70% 50% at 15% 0%,rgba(201,162,77,.16),transpare
           globalTurn: 0,
           lastShieldGlobalTurn: -99,
           lastMissileGlobalTurn: -99,
+          lastSwapGlobalTurn: -99,
           diceValue: 0,
           rawDice: 0,
           hasRolled: false,
@@ -842,17 +933,28 @@ body{background:radial-gradient(70% 50% at 15% 0%,rgba(201,162,77,.16),transpare
         if (data.status !== 'waiting') return alert("Pertandingan di room ini sudah dimulai!");
         if (currentPlayers.length >= 4) return alert("Room sudah penuh (maksimal 4 pemain)!");
 
+        const takenColors = new Set(currentPlayers.map((p, i) => (p.colorIdx !== undefined && p.colorIdx !== null) ? Number(p.colorIdx) : i));
+        let chosenColor = preferredColorIdx;
+        let autoReassigned = false;
+        if (takenColors.has(chosenColor)) {
+          chosenColor = [0, 1, 2, 3].find(c => !takenColors.has(c));
+          autoReassigned = true;
+        }
+
         state.roomCode = code;
         state.myPlayerIdx = currentPlayers.length;
         state.isOnline = true;
         state.localBots = false;
 
-        const newPlayers = [...currentPlayers, createPlayerObj(nick, state.myPlayerIdx, false)];
-        const newLogs = [`${nick} bergabung ke room!`, ...normalizeArray(data.logs)];
+        const newPlayers = [...currentPlayers, createPlayerObj(nick, chosenColor, false)];
+        const newLogs = [`${nick} (${PLAYER_META[chosenColor].label}) bergabung ke room!`, ...normalizeArray(data.logs)];
 
         await update(roomRef, { players: newPlayers, logs: newLogs });
 
         SFX.step();
+        if (autoReassigned) {
+          toast(`Warna ${PLAYER_META[preferredColorIdx].label} sudah dipakai, otomatis jadi ${PLAYER_META[chosenColor].label}`);
+        }
         document.getElementById('lobby-screen').classList.add('hidden');
         document.getElementById('waiting-screen').classList.remove('hidden');
         document.getElementById('display-room-code').innerText = code;
@@ -870,12 +972,30 @@ body{background:radial-gradient(70% 50% at 15% 0%,rgba(201,162,77,.16),transpare
 
     async function startOnlineGame() {
       try {
-        const { db, ref, update } = window.firebaseDB;
-        const newLogs = ["Pertandingan dimulai! Lempar dadu untuk memulai.", ...state.logs];
-        await update(ref(db, `rooms/${state.roomCode}`), {
-          status: 'playing',
-          logs: newLogs
+        const { db, ref, get, update } = window.firebaseDB;
+        const roomRef = ref(db, `rooms/${state.roomCode}`);
+        const snap = await get(roomRef);
+        const data = snap.val();
+        if (!data || data.status !== 'waiting') return;
+
+        const players = normalizeArray(data.players);
+        const used = new Set();
+        let fixed = false;
+        players.forEach((p, i) => {
+          let c = (p.colorIdx !== undefined && p.colorIdx !== null) ? Number(p.colorIdx) : i;
+          if (used.has(c)) {
+            c = [0, 1, 2, 3].find(x => !used.has(x));
+            p.colorIdx = c;
+            p.color = PLAYER_META[c].label;
+            fixed = true;
+          }
+          used.add(c);
         });
+
+        const newLogs = ["Pertandingan dimulai! Lempar dadu untuk memulai.", ...normalizeArray(data.logs)];
+        const payload = { status: 'playing', logs: newLogs };
+        if (fixed) payload.players = players;
+        await update(roomRef, payload);
       } catch (err) {
         alert("Gagal memulai game:\n" + err.message);
       }
@@ -909,15 +1029,15 @@ body{background:radial-gradient(70% 50% at 15% 0%,rgba(201,162,77,.16),transpare
       window.__prevSnap = null;
       state.winner = null;
 
-      state.players = [
-        createPlayerObj(nick, 0, false),
-        createPlayerObj(useBots ? "Bot Hijau" : "Player Hijau", 1, useBots),
-        createPlayerObj(useBots ? "Bot Kuning" : "Player Kuning", 2, useBots),
-        createPlayerObj(useBots ? "Bot Biru" : "Player Biru", 3, useBots)
-      ];
+      const colorOrder = [0, 1, 2, 3].map(offset => (preferredColorIdx + offset) % 4);
+      state.players = colorOrder.map((cIdx, i) => {
+        if (i === 0) return createPlayerObj(nick, cIdx, false);
+        const label = PLAYER_META[cIdx].label;
+        return createPlayerObj(useBots ? `Bot ${label}` : `Player ${label}`, cIdx, useBots);
+      });
       state.logs = [useBots
-        ? "Mode Lokal vs 3 Bot dimulai! Shield & Rudal kini langka dan Shield akan hangus jika dirudal."
-        : "Mode Lokal 4 Player dimulai! Lempar dadu untuk memulai."
+        ? `Mode Lokal vs 3 Bot dimulai (${PLAYER_META[preferredColorIdx].label})! Shield & Rudal kini langka dan Shield akan hangus jika dirudal.`
+        : `Mode Lokal 4 Player dimulai (${PLAYER_META[preferredColorIdx].label})! Lempar dadu untuk memulai.`
       ];
 
       document.getElementById('lobby-screen').classList.add('hidden');
@@ -931,15 +1051,15 @@ body{background:radial-gradient(70% 50% at 15% 0%,rgba(201,162,77,.16),transpare
     // ==========================================
     // 🎨 BUILD 15x15 BOARD & 3D SVG PAWNS
     // ==========================================
-    function createPawnSVG(pIdx) {
-      const m = PLAYER_META[pIdx];
+    function createPawnSVG(colorIdx) {
+      const m = PLAYER_META[colorIdx];
       return `
         <svg class="pawn-svg" viewBox="0 0 40 48" xmlns="http://www.w3.org/2000/svg">
           <ellipse cx="20" cy="43" rx="12" ry="3.6" fill="rgba(20,10,5,0.4)" />
           <path d="M8,40 C8,31 13,25 16,20 L24,20 C27,25 32,31 32,40 C32,43 27,44.5 20,44.5 C13,44.5 8,43 8,40 Z"
-                fill="url(#pg${pIdx})" stroke="${m.dark}" stroke-width="1.4" stroke-linejoin="round" />
+                fill="url(#pg${colorIdx})" stroke="${m.dark}" stroke-width="1.4" stroke-linejoin="round" />
           <ellipse cx="20" cy="20" rx="7" ry="2.4" fill="${m.dark}" opacity="0.55" />
-          <circle cx="20" cy="12" r="8.5" fill="url(#pg${pIdx})" stroke="${m.dark}" stroke-width="1.4" />
+          <circle cx="20" cy="12" r="8.5" fill="url(#pg${colorIdx})" stroke="${m.dark}" stroke-width="1.4" />
           <ellipse cx="17" cy="8.6" rx="3" ry="1.9" transform="rotate(-30 17 8.6)" fill="#fff" opacity="0.6" />
         </svg>`;
     }
@@ -948,17 +1068,17 @@ body{background:radial-gradient(70% 50% at 15% 0%,rgba(201,162,77,.16),transpare
       const board = document.getElementById('board');
       board.innerHTML = '';
 
-      for (let p = 0; p < 4; p++) {
+      for (let c = 0; c < 4; c++) {
         const yard = document.createElement('div');
-        yard.className = `yard yard-${p}`;
+        yard.className = `yard yard-${c}`;
         const inner = document.createElement('div');
         inner.className = 'yard-inner';
 
         for (let s = 0; s < 4; s++) {
           const slot = document.createElement('div');
           slot.className = 'yard-slot';
-          slot.id = `base-${p}-${s}`;
-          slot.onclick = () => onBaseSlotClick(p, s);
+          slot.id = `base-${c}-${s}`;
+          slot.onclick = () => onBaseSlotClick(c, s);
           inner.appendChild(slot);
         }
 
@@ -1005,14 +1125,14 @@ body{background:radial-gradient(70% 50% at 15% 0%,rgba(201,162,77,.16),transpare
         board.appendChild(cell);
       });
 
-      HOME_PATHS.forEach((coords, pIdx) => {
+      HOME_PATHS.forEach((coords, colorIdx) => {
         coords.forEach(([r, c], stepIdx) => {
           const cell = document.createElement('div');
-          cell.className = `cell home-path ${PLAYER_META[pIdx].css}`;
+          cell.className = `cell home-path ${PLAYER_META[colorIdx].css}`;
           cell.id = `cell-${r}-${c}`;
           cell.style.gridRow = r + 1;
           cell.style.gridColumn = c + 1;
-          cell.onclick = () => onHomePathCellClick(pIdx, 51 + stepIdx);
+          cell.onclick = () => onHomePathCellClick(colorIdx, 51 + stepIdx);
           board.appendChild(cell);
         });
       });
@@ -1020,7 +1140,7 @@ body{background:radial-gradient(70% 50% at 15% 0%,rgba(201,162,77,.16),transpare
 
     function getGlobalTrackIndex(playerIdx, relPos) {
       if (relPos < 0 || relPos > 50) return -1;
-      return (START_OFFSETS[playerIdx] + relPos) % 52;
+      return (START_OFFSETS[getColorIdx(playerIdx)] + relPos) % 52;
     }
 
     function isHumanTurn() {
@@ -1038,10 +1158,11 @@ body{background:radial-gradient(70% 50% at 15% 0%,rgba(201,162,77,.16),transpare
         c.classList.remove('targetable', 'has-enemy', 'multi-pawns', 'swap-src', 'swap-tgt', 'swap-sel');
       });
 
-      board.classList.toggle('missile-mode', (state.missileTargeting || !!state.swapMode) && isHumanTurn());
-
       const activeP = state.players[state.turn];
       if (!activeP) return;
+
+      const hasMovable = !state.hasRolled || activeP.pawns.some(pos => canMovePawn(pos, state.diceValue, state.rawDice));
+      board.classList.toggle('missile-mode', (state.missileTargeting || !!state.swapMode) && isHumanTurn() && hasMovable);
 
       syncTurnUI(activeP);
 
@@ -1060,14 +1181,14 @@ body{background:radial-gradient(70% 50% at 15% 0%,rgba(201,162,77,.16),transpare
         btnRoll.innerText = `Menunggu ${activeP.name}...`;
       } else if (state.hasRolled) {
         btnRoll.disabled = true;
-        btnRoll.innerText = "Pilih pion yang terangkat";
+        btnRoll.innerText = hasMovable ? "Pilih pion yang terangkat" : "Tidak ada langkah…";
       } else {
         btnRoll.disabled = false;
         btnRoll.innerText = "Lempar dadu";
       }
 
       const btnMissile = document.getElementById('btn-missile');
-      if (!state.winner && activeP.hasMissile && isHumanTurn()) {
+      if (!state.winner && activeP.hasMissile && isHumanTurn() && hasMovable) {
         btnMissile.classList.remove('hidden');
         btnMissile.innerText = state.missileTargeting ? "Batalkan bidikan" : "Bidik rudal";
       } else {
@@ -1088,7 +1209,7 @@ body{background:radial-gradient(70% 50% at 15% 0%,rgba(201,162,77,.16),transpare
         const fin = p.pawns.filter(x => x === 56).length;
         const pips = [0, 1, 2, 3].map(i => `<i class="${i < fin ? 'on' : ''}"></i>`).join('');
         const tags = (p.shielded ? '<em>Perisai</em>' : '') + (p.hasMissile ? '<em>Rudal</em>' : '');
-        return `<div class="player-row c${idx} ${idx === state.turn && !state.winner ? 'active' : ''}">
+        return `<div class="player-row c${getColorIdx(idx)} ${idx === state.turn && !state.winner ? 'active' : ''}">
           <span class="swatch"></span><span class="pname"><b>${esc(p.name)}</b>${tags}</span>
           <span class="pips" title="${fin} dari 4 pion sudah sampai">${pips}</span></div>`;
       }).join('');
@@ -1099,27 +1220,28 @@ body{background:radial-gradient(70% 50% at 15% 0%,rgba(201,162,77,.16),transpare
       const enemyOnTrack = new Set();
 
       state.players.forEach((p, pIdx) => {
+        const cIdx = getColorIdx(pIdx);
         p.pawns.forEach((pos, pawnIdx) => {
           let targetId = '';
           if (pos === -1) {
-            targetId = `base-${pIdx}-${pawnIdx}`;
+            targetId = `base-${cIdx}-${pawnIdx}`;
           } else if (pos <= 50) {
             const gIdx = getGlobalTrackIndex(pIdx, pos);
             const [tr, tc] = TRACK_COORDS[gIdx];
             targetId = `cell-${tr}-${tc}`;
             if (pIdx !== state.turn) enemyOnTrack.add(gIdx);
           } else if (pos <= 55) {
-            const [hr, hc] = HOME_PATHS[pIdx][pos - 51];
+            const [hr, hc] = HOME_PATHS[cIdx][pos - 51];
             targetId = `cell-${hr}-${hc}`;
           } else {
-            targetId = `home-${pIdx}`;
+            targetId = `home-${cIdx}`;
           }
 
           cellPawnCounts[targetId] = (cellPawnCounts[targetId] || 0) + 1;
 
           const wrap = document.createElement('div');
           wrap.className = `pawn-wrap ${p.shielded && pos >= 0 && pos <= 50 ? 'shielded' : ''}`;
-          wrap.innerHTML = createPawnSVG(pIdx);
+          wrap.innerHTML = createPawnSVG(cIdx);
           wrap.dataset.pid = `${pIdx}-${pawnIdx}`;
 
           const canMove = !state.winner &&
@@ -1127,7 +1249,7 @@ body{background:radial-gradient(70% 50% at 15% 0%,rgba(201,162,77,.16),transpare
                           isHumanTurn() &&
                           state.hasRolled &&
                           !state.missileTargeting && !state.swapMode &&
-                          canMovePawn(pos, state.diceValue);
+                          canMovePawn(pos, state.diceValue, state.rawDice);
 
           if (canMove) {
             wrap.classList.add('movable');
@@ -1149,7 +1271,7 @@ body{background:radial-gradient(70% 50% at 15% 0%,rgba(201,162,77,.16),transpare
         }
       });
 
-      if (state.missileTargeting && isHumanTurn()) {
+      if (state.missileTargeting && isHumanTurn() && hasMovable) {
         TRACK_COORDS.forEach(([r, c], idx) => {
           const cell = document.getElementById(`cell-${r}-${c}`);
           if (!cell || SAFE_INDICES.includes(idx)) return;
@@ -1188,6 +1310,7 @@ body{background:radial-gradient(70% 50% at 15% 0%,rgba(201,162,77,.16),transpare
       if (!fromBot && !isHumanTurn()) return;
 
       let sfxType = 'dice';
+      state.missileTargeting = false;
       state.swapMode = 0; state.swapSrc = null;
       SFX.dice();
       const p = state.players[state.turn];
@@ -1269,15 +1392,21 @@ body{background:radial-gradient(70% 50% at 15% 0%,rgba(201,162,77,.16),transpare
 
       state.hasRolled = true;
       const movableIndices = p.pawns
-        .map((pos, idx) => (canMovePawn(pos, state.diceValue) ? idx : -1))
+        .map((pos, idx) => (canMovePawn(pos, state.diceValue, state.rawDice) ? idx : -1))
         .filter(idx => idx !== -1);
+
+      if (movableIndices.length === 0) {
+        const hasPawnInPlay = p.pawns.some(pos => pos >= 0 && pos < 56);
+        addLog(hasPawnInPlay
+          ? `Tidak ada pion ${p.name} yang bisa jalan (langkah melebihi finish atau butuh dadu 6 untuk keluar markas).`
+          : `Tidak ada pion ${p.name} yang bisa jalan (butuh dadu 6 untuk keluar markas).`
+        );
+      }
 
       syncOnlineState(sfxType);
       renderAll();
 
       if (movableIndices.length === 0) {
-        addLog(`Tidak ada pion ${p.name} yang bisa jalan (butuh ≥ 6 untuk keluar markas).`);
-        renderAll();
         const turnSnapshot = state.turn;
         autoSkipTimer = setTimeout(() => {
           if (state.hasRolled && state.turn === turnSnapshot && !state.winner) {
@@ -1292,10 +1421,10 @@ body{background:radial-gradient(70% 50% at 15% 0%,rgba(201,162,77,.16),transpare
       }
     }
 
-    function canMovePawn(pos, steps) {
+    function canMovePawn(pos, steps, rawDice = state.rawDice) {
       if (pos === 56) return false;
-      if (pos === -1) return steps >= 6;
-      return true;
+      if (pos === -1) return rawDice === 6;
+      return pos + steps <= 56;
     }
 
     function movePawn(pawnIdx, fromBot = false) {
@@ -1304,18 +1433,18 @@ body{background:radial-gradient(70% 50% at 15% 0%,rgba(201,162,77,.16),transpare
 
       const p = state.players[state.turn];
       const pos = p.pawns[pawnIdx];
-      if (!canMovePawn(pos, state.diceValue)) return;
+      if (!canMovePawn(pos, state.diceValue, state.rawDice)) return;
 
       let sfxType = 'step';
       let gotKill = false;
       let gotFinish = false;
       SFX.step();
 
-      if (pos === -1 && state.diceValue >= 6) {
+      if (pos === -1 && state.rawDice === 6) {
         p.pawns[pawnIdx] = 0;
         addLog(`${p.name} mengeluarkan pion ke kotak Start!`);
       } else if (pos >= 0) {
-        p.pawns[pawnIdx] = Math.min(56, pos + state.diceValue);
+        p.pawns[pawnIdx] = pos + state.diceValue;
         if (p.pawns[pawnIdx] === 56) {
           gotFinish = true;
           SFX.boost();
@@ -1391,23 +1520,28 @@ body{background:radial-gradient(70% 50% at 15% 0%,rgba(201,162,77,.16),transpare
     }
 
     // --- KEMUDAHAN SENTUH KOTAK DI HP ---
-    function onBaseSlotClick(pIdx, pawnIdx) {
-      if (state.missileTargeting || !state.hasRolled || !isHumanTurn()) return;
-      if (pIdx === state.turn && canMovePawn(state.players[pIdx].pawns[pawnIdx], state.diceValue)) {
+    function onBaseSlotClick(colorIdx, pawnIdx) {
+      if (state.winner || state.missileTargeting || state.swapMode || !state.hasRolled || !isHumanTurn()) return;
+      if (getColorIdx(state.turn) === colorIdx && canMovePawn(state.players[state.turn].pawns[pawnIdx], state.diceValue, state.rawDice)) {
         movePawn(pawnIdx);
       }
     }
 
-    function onHomePathCellClick(pIdx, targetRelPos) {
-      if (state.missileTargeting || !state.hasRolled || !isHumanTurn()) return;
-      if (pIdx !== state.turn) return;
-      const pawnIdx = state.players[pIdx].pawns.findIndex(pos => pos === targetRelPos);
+    function onHomePathCellClick(colorIdx, targetRelPos) {
+      if (state.winner || state.missileTargeting || state.swapMode || !state.hasRolled || !isHumanTurn()) return;
+      if (getColorIdx(state.turn) !== colorIdx) return;
+      const pawnIdx = state.players[state.turn].pawns.findIndex(
+        pos => pos === targetRelPos && canMovePawn(pos, state.diceValue, state.rawDice)
+      );
       if (pawnIdx !== -1) movePawn(pawnIdx);
     }
 
     // --- FITUR RUDAL AREA + SHIELD LANGSUNG HANGUS ---
     function activateMissileMode() {
       if (state.winner || !isHumanTurn()) return;
+      const activeP = state.players[state.turn];
+      if (!activeP?.hasMissile) return;
+      if (state.hasRolled && !activeP.pawns.some(pos => canMovePawn(pos, state.diceValue, state.rawDice))) return;
       SFX.step();
       state.missileTargeting = !state.missileTargeting;
       state.swapMode = 0; state.swapSrc = null;
@@ -1430,7 +1564,9 @@ body{background:radial-gradient(70% 50% at 15% 0%,rgba(201,162,77,.16),transpare
       if (state.hasRolled) {
         const p = state.players[state.turn];
         const pawnIdx = p.pawns.findIndex(pos =>
-          pos >= 0 && pos <= 50 && getGlobalTrackIndex(state.turn, pos) === targetGlobalIdx
+          pos >= 0 && pos <= 50 &&
+          getGlobalTrackIndex(state.turn, pos) === targetGlobalIdx &&
+          canMovePawn(pos, state.diceValue, state.rawDice)
         );
         if (pawnIdx !== -1) movePawn(pawnIdx);
       }
@@ -1579,6 +1715,11 @@ body{background:radial-gradient(70% 50% at 15% 0%,rgba(201,162,77,.16),transpare
 
     function chooseBestBotPawn(botIdx, movableIndices, steps) {
       const bot = state.players[botIdx];
+      // 1. Prioritaskan masuk finish tepat
+      const finishPawn = movableIndices.find(idx => bot.pawns[idx] >= 0 && bot.pawns[idx] + steps === 56);
+      if (finishPawn !== undefined) return finishPawn;
+
+      // 2. Prioritaskan kill musuh tanpa shield
       for (const idx of movableIndices) {
         const pos = bot.pawns[idx];
         if (pos >= 0 && pos + steps <= 50) {
@@ -1591,9 +1732,22 @@ body{background:radial-gradient(70% 50% at 15% 0%,rgba(201,162,77,.16),transpare
           }
         }
       }
-      const basePawn = movableIndices.find(idx => bot.pawns[idx] === -1);
+
+      // 3. Hindari menabrak musuh berperisai jika ada langkah aman lain
+      const safeMoves = movableIndices.filter(idx => {
+        const pos = bot.pawns[idx];
+        if (pos < 0 || pos + steps > 50) return true;
+        const destGlobal = getGlobalTrackIndex(botIdx, pos + steps);
+        if (SAFE_INDICES.includes(destGlobal)) return true;
+        return !state.players.some((en, eIdx) =>
+          eIdx !== botIdx && en.shielded && en.pawns.some(ep => ep >= 0 && ep <= 50 && getGlobalTrackIndex(eIdx, ep) === destGlobal)
+        );
+      });
+      const pool = safeMoves.length ? safeMoves : movableIndices;
+
+      const basePawn = pool.find(idx => bot.pawns[idx] === -1);
       if (basePawn !== undefined) return basePawn;
-      return movableIndices.sort((a, b) => bot.pawns[b] - bot.pawns[a])[0];
+      return [...pool].sort((a, b) => bot.pawns[b] - bot.pawns[a])[0];
     }
 
     // ==========================================
@@ -1627,7 +1781,7 @@ body{background:radial-gradient(70% 50% at 15% 0%,rgba(201,162,77,.16),transpare
         console.error("Sync error:", err);
       }
     }
-  
+
     // ==========================================
     // Pembantu tampilan (UI baru)
     // ==========================================
@@ -1658,7 +1812,7 @@ body{background:radial-gradient(70% 50% at 15% 0%,rgba(201,162,77,.16),transpare
     function syncTurnUI(p) {
       const t = document.getElementById('turn-indicator');
       t.textContent = state.winner ? `${state.winner} menang` : `Giliran ${p.name}`;
-      t.dataset.c = state.turn;
+      t.dataset.c = getColorIdx(state.turn);
       document.getElementById('winner-overlay').classList.toggle('hidden', !state.winner);
       if (state.winner) {
         document.getElementById('winner-name').textContent = state.winner;
@@ -1670,11 +1824,10 @@ body{background:radial-gradient(70% 50% at 15% 0%,rgba(201,162,77,.16),transpare
       `<radialGradient id="pg${i}" cx="0.35" cy="0.3" r="0.85"><stop offset="0" stop-color="${m.light}"/><stop offset="0.45" stop-color="${m.main}"/><stop offset="1" stop-color="${m.dark}"/></radialGradient>`
     ).join('');
     document.getElementById('hero-pawns').innerHTML = [0, 1, 2, 3].map(i => createPawnSVG(i)).join('');
-  
+
     // ==========================================
     // Penyeimbang item, tukar posisi & animasi
     // ==========================================
-    // Pemain yang tertinggal lebih sering dapat item, pemain yang memimpin lebih jarang.
     function powerupLuck(i) {
       const prog = state.players.map(pl => pl.pawns.reduce((a, x) => a + Math.max(x, 0), 0));
       const mx = Math.max(...prog), mn = Math.min(...prog);
@@ -1682,25 +1835,20 @@ body{background:radial-gradient(70% 50% at 15% 0%,rgba(201,162,77,.16),transpare
       return prog[i] === mn ? 1.6 : prog[i] === mx ? 0.5 : 1;
     }
 
-    function relFromGlobal(p, g) { return ((g - START_OFFSETS[p]) % 52 + 52) % 52; }
-    function pawnsAtGlobal(g) {
-      let n = 0;
-      state.players.forEach((pl, pi) => pl.pawns.forEach(x => {
-        if (x >= 0 && x <= 50 && getGlobalTrackIndex(pi, x) === g) n++;
-      }));
-      return n;
-    }
-    // Syarat tukar: dua pion di jalur, bukan kotak start berwarna, tidak berperisai,
-    // masing-masing sendirian di kotaknya (agar tidak ada dua warna bergabung).
+    function relFromGlobal(p, g) { return ((g - START_OFFSETS[getColorIdx(p)]) % 52 + 52) % 52; }
+
+    // Syarat tukar: semua posisi jalur non-berwarna (termasuk bintang & kotak bertumpuk),
+    // tidak di kotak yang sama, bukan kotak berwarna (start/home path/markas/finish), dan target tidak berperisai.
     function canSwap(a, ai, b, bi) {
       const pa = state.players[a].pawns[ai], pb = state.players[b].pawns[bi];
       if (!(pa >= 0 && pa <= 50 && pb >= 0 && pb <= 50)) return false;
       if (state.players[b].shielded) return false;
       const ga = getGlobalTrackIndex(a, pa), gb = getGlobalTrackIndex(b, pb);
+      if (ga === gb) return false;
       if (START_OFFSETS.includes(ga) || START_OFFSETS.includes(gb)) return false;
-      if (pawnsAtGlobal(ga) !== 1 || pawnsAtGlobal(gb) !== 1) return false;
       return relFromGlobal(a, gb) <= 50 && relFromGlobal(b, ga) <= 50;
     }
+
     function swapTargetsFor(a, ai) {
       const out = [];
       state.players.forEach((pl, b) => {
@@ -1711,30 +1859,47 @@ body{background:radial-gradient(70% 50% at 15% 0%,rgba(201,162,77,.16),transpare
       });
       return out;
     }
+
     function activateSwapMode() {
       if (state.winner || !isHumanTurn() || state.hasRolled || !state.players[state.turn].hasSwap) return;
       SFX.step();
-      if (state.swapMode) { state.swapMode = 0; state.swapSrc = null; }
-      else {
+      if (state.swapMode) {
+        state.swapMode = 0; state.swapSrc = null;
+      } else {
+        const me = state.turn;
+        const hasAnySwap = state.players[me].pawns.some((x, i) => x >= 0 && x <= 50 && swapTargetsFor(me, i).length > 0);
+        if (!hasAnySwap) {
+          toast('Belum ada posisi pion yang bisa ditukar');
+          return;
+        }
         state.swapMode = 1; state.swapSrc = null; state.missileTargeting = false;
         toast('Pilih pionmu yang menyala biru');
       }
       renderAll();
     }
+
     function handleSwapClick(g) {
       const me = state.turn, p = state.players[me];
-      const ownHere = p.pawns.map((x, i) => (x >= 0 && x <= 50 && getGlobalTrackIndex(me, x) === g) ? i : -1).filter(i => i >= 0);
+      const ownHere = p.pawns
+        .map((x, i) => (x >= 0 && x <= 50 && getGlobalTrackIndex(me, x) === g) ? i : -1)
+        .filter(i => i >= 0);
+
       if (state.swapMode === 1) {
-        if (ownHere.length !== 1) return toast('Pilih satu pionmu yang menyala biru');
-        if (!swapTargetsFor(me, ownHere[0]).length) return toast('Pion ini tidak punya target yang bisa ditukar');
-        state.swapSrc = ownHere[0]; state.swapMode = 2; renderAll();
+        if (!ownHere.length) return toast('Pilih pionmu yang menyala biru');
+        const validOwn = ownHere.find(i => swapTargetsFor(me, i).length > 0);
+        if (validOwn === undefined) return toast('Pion ini tidak punya target yang bisa ditukar');
+        state.swapSrc = validOwn; state.swapMode = 2; renderAll();
         return;
       }
+
       if (ownHere.includes(state.swapSrc)) { state.swapMode = 1; state.swapSrc = null; renderAll(); return; }
-      const t = swapTargetsFor(me, state.swapSrc).find(x => x.g === g);
-      if (!t) return toast('Target tidak valid: berperisai, kotak start, atau ada lebih dari satu pion');
+      const candidates = swapTargetsFor(me, state.swapSrc).filter(x => x.g === g);
+      if (!candidates.length) return toast('Target tidak valid: kotak berwarna, berperisai, atau posisi sama');
+      candidates.sort((x, y) => state.players[y.b].pawns[y.bi] - state.players[x.b].pawns[x.bi]);
+      const t = candidates[0];
       performSwap(me, state.swapSrc, t.b, t.bi);
     }
+
     function performSwap(a, ai, b, bi) {
       const A = state.players[a], B = state.players[b];
       const ga = getGlobalTrackIndex(a, A.pawns[ai]), gb = getGlobalTrackIndex(b, B.pawns[bi]);
@@ -1748,6 +1913,7 @@ body{background:radial-gradient(70% 50% at 15% 0%,rgba(201,162,77,.16),transpare
       syncOnlineState('swap', [ga, gb]);
       renderAll();
     }
+
     function findBestSwap(botIdx) {
       let best = null;
       state.players[botIdx].pawns.forEach((pa, ai) => {
@@ -1762,24 +1928,27 @@ body{background:radial-gradient(70% 50% at 15% 0%,rgba(201,162,77,.16),transpare
     }
 
     function cellForPos(p, pos) {
-      const [r, c] = pos <= 50 ? TRACK_COORDS[getGlobalTrackIndex(p, pos)] : HOME_PATHS[p][pos - 51];
+      const cIdx = getColorIdx(p);
+      const [r, c] = pos <= 50 ? TRACK_COORDS[getGlobalTrackIndex(p, pos)] : HOME_PATHS[cIdx][pos - 51];
       return document.getElementById(`cell-${r}-${c}`);
     }
     function killFx(p, pos) {
       const cell = cellForPos(p, pos);
       if (!cell) return;
+      const cIdx = getColorIdx(p);
       const fx = document.createElement('div');
       fx.className = 'kill-fx';
-      fx.style.setProperty('--fc', PLAYER_META[p].main);
-      fx.innerHTML = `<div class="ghost">${createPawnSVG(p)}</div>`;
+      fx.style.setProperty('--fc', PLAYER_META[cIdx].main);
+      fx.innerHTML = `<div class="ghost">${createPawnSVG(cIdx)}</div>`;
       cell.appendChild(fx);
       setTimeout(() => fx.remove(), 1000);
       triggerBoardShake();
     }
     function homeFx(p) {
+      const cIdx = getColorIdx(p);
       const fx = document.createElement('div');
       fx.className = 'home-fx';
-      fx.style.setProperty('--fc', PLAYER_META[p].main);
+      fx.style.setProperty('--fc', PLAYER_META[cIdx].main);
       for (let i = 0; i < 12; i++) fx.innerHTML += `<i style="--a:${i * 30}deg"></i>`;
       document.getElementById('board').appendChild(fx);
       setTimeout(() => fx.remove(), 1100);
